@@ -1,0 +1,45 @@
+SITARAM DAIRY GENIUS — UPDATE NOTES
+
+Fixes in this package:
+- Electron Builder now includes the complete assets/ folder. This fixes missing
+  cow/buffalo and product images in packaged builds.
+- Added a dedicated Sitaram Dairy cow app icon (PNG + Windows ICO).
+- Applied the cow icon to the Electron window and Windows installer metadata.
+- Added inline Hindi mapping for Firebase apiKey, authDomain, projectId and appId.
+
+Important:
+- Firebase cloud backup remains optional and requires the owner's Firebase project.
+- Google provider and Firestore must be enabled in Firebase Console.
+- Firebase popup sign-in may require a hosted HTTPS OAuth flow on some Electron setups.
+- This is an updated source package, not a prebuilt/tested Windows Setup.exe.
+
+
+REPORT / DATA ENTRY UPDATE (2026-12-25)
+- Fixed low-contrast profit/loss hero text and refreshed report cards with accessible color contrast and responsive layouts.
+- Added proper in-page forms for operating expenses and manual income/expense entries (no prompt dialogs).
+- Added auto-generated EXP/YY/NNNNN, INC/YY/NNNNN and MEX/YY/NNNNN references; users may enter a manual reference and duplicates are rejected.
+- Report recalculates after saved records while the Dairy Business Report page is open; opening/navigating to the report also recalculates from current database values.
+- Clarified Firebase field mapping: apiKey/authDomain/projectId/appId are property names, not literal values. Placeholder-like values are rejected.
+- Existing records remain compatible; older expense/manual rows display a dash where no reference exists.
+
+TEST STATUS
+- Inline JavaScript syntax checked with Node.js.
+- This package is source code, not a prebuilt Windows installer. Full Electron packaging and Firebase sign-in/Firestore operation still require testing on a Windows PC with Node.js and the owner's Firebase project.
+
+2026-12-25 – Entry workflow improvements
+- Added a Refresh button to the main toolbar on data-entry pages (Milk, Farmers, Payments, Products, Customer Sales, Ledger, Dairy Business Report, Reports, Rate Calculator, and Scanner where a toolbar exists).
+- Enter key now moves focus to the next visible editable field in the current form/dialog/page, helping faster sequential entry. Tab navigation remains available.
+- Fixed database merge handling so the manualEntries collection is retained when loading older/local backup data.
+- Validated the inline JavaScript syntax with Node.js.
+
+
+Version 2.1.0 – Added App Update Center UI, Electron autoUpdater IPC, download progress/status, pre-update data backup, and GitHub Releases feed configuration placeholder. See GITHUB-UPDATE-SETUP-HINDI.txt to connect a real update repository.
+
+
+Version 2.2.0 — Combined Update Center
+- Added ChatGPT ZIP Update action alongside online GitHub updates.
+- ZIP update validates manifest, app ID, semantic version, installer filename and SHA-256.
+- Creates a pre-update copy of dairy-data.json before launching the Windows Setup EXE.
+- Added CREATE-CHATGPT-UPDATE-ZIP.ps1 and Hindi package-format instructions.
+- ZIP packages must contain manifest.json and Sitaram-Dairy-Genius-Setup.exe at archive root.
+- This source ZIP is not itself a ready-to-install Windows Setup EXE or an end-user update ZIP.

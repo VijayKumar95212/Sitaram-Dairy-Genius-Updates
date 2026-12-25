@@ -1,0 +1,25 @@
+SITARAM DAIRY GENIUS – AUTO UPDATE SETUP
+
+इस ZIP में Electron auto-update का ढाँचा जोड़ा गया है। आपका GitHub username और repository नाम package.json में सेट कर दिया गया है। Online Update चालू करने के लिए नीचे के steps पूरे करें।
+
+1) GitHub पर एक PUBLIC repository बनाएँ: Sitaram-Dairy-Genius-Updates
+2) इस पैकेज में owner VijayKumar95212 और repo Sitaram-Dairy-Genius-Updates पहले से सेट हैं; इन्हें बदलने की जरूरत नहीं।
+3) package.json में version हर release पर बढ़ाएँ (जैसे 2.1.0, फिर 2.1.1)।
+4) Windows PC पर Node.js LTS install करके BUILD-WINDOWS.bat चलाएँ। dist folder में बना Setup.exe install करें।
+5) अगली बार नया version बनाकर npm run dist चलाएँ और dist folder की सभी release files GitHub repository के Releases में नई Release के रूप में upload करें। electron-builder की latest.yml, .blockmap और Setup.exe फाइलें भी upload करना जरूरी है। Release tag version के अनुरूप रखें (जैसे v2.1.1)।
+6) Installed app में Settings & Backup → App Update Center → Check for Updates दबाएँ।
+
+महत्वपूर्ण:
+- Auto-update केवल packaged/installed app में काम करता है; ZIP से source खोलने पर नहीं।
+- पहली बार इस Update Center वाले नए Setup.exe को एक बार install करना जरूरी है। उसके बाद compatible published releases app के अंदर से update हो सकेंगी।
+- Data app installation folder में नहीं, Windows userData/Documents backup में रहता है। Update install करने से पहले dairy-data.json की extra pre-update copy बनाई जाती है।
+- GitHub repository public रखें, या private repository के लिए अलग authenticated update provider configuration चाहिए।
+- अभी repository बनाना और पहली release publish करना बाकी है।
+
+OPTIONAL EASY RELEASE (GitHub Actions):
+- Is project ko apne GitHub repository me upload karein (package.json me owner/repo set karke).
+- Har update par package.json version badlein, commit/push karein, phir version ke tag par tag push karein, jaise v2.1.1.
+- .github/workflows/release.yml Windows installer build karke GitHub Release aur update feed publish karega.
+- GitHub repository Settings → Actions → General me workflow ko contents write permission milni chahiye (workflow file me permissions set hain).\nEOF
+cd /mnt/data/workdairy && rm -f /mnt/data/Sitaram-Dairy-Genius-Auto-Update-System.zip && zip -qr /mnt/data/Sitaram-Dairy-Genius-Auto-Update-System.zip Sitaram-Dairy-Genius
+unzip -t /mnt/data/Sitaram-Dairy-Genius-Auto-Update-System.zip | tail -2

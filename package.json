@@ -1,0 +1,53 @@
+{
+  "name": "sitaram-dairy-genius",
+  "version": "2.2.0",
+  "description": "Sitaram Dairy Genius \u2014 Professional Offline-First Desktop Dairy Management",
+  "main": "electron/main.js",
+  "author": "Sitaram Dairy",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "in.sitaramdairy.genius",
+    "productName": "Sitaram Dairy Genius",
+    "files": [
+      "index.html",
+      "assets/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "assets/sitaram-dairy-icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "VijayKumar95212",
+        "repo": "Sitaram-Dairy-Genius-Updates",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
+  }
+}

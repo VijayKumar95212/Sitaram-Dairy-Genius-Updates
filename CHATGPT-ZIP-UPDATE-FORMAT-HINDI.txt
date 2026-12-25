@@ -1,0 +1,42 @@
+SITARAM DAIRY GENIUS — CHATGPT ZIP UPDATE FORMAT (v1)
+
+अब ऐप के Update Center में दो तरीके हैं:
+1) Online Update: GitHub Releases से electron-updater.
+2) ChatGPT ZIP Update: Select Update ZIP & Install.
+
+महत्वपूर्ण: सामान्य Source Code ZIP को Installed EXE पर सीधे कॉपी करना सुरक्षित नहीं है। ZIP Update में Windows Setup EXE होना चाहिए। Setup EXE को उसी appId (in.sitaramdairy.genius) और ऐप के नए version के साथ बनाएं। Installer को पुराने ऐप की उसी Installation Directory पर Update करना चाहिए। User Data Electron के userData स्थान पर अलग रहता है; उसे Installer में शामिल/डिलीट न करें।
+
+ZIP की जड़ (root) में ये दो फाइलें अनिवार्य हैं:
+- manifest.json
+- Sitaram-Dairy-Genius-Setup.exe
+
+manifest.json का उदाहरण:
+{
+  "format": "sitaram-dairy-update",
+  "formatVersion": 1,
+  "appId": "in.sitaramdairy.genius",
+  "version": "2.2.1",
+  "installer": "Sitaram-Dairy-Genius-Setup.exe",
+  "sha256": "<installer की 64-character SHA-256 hash>"
+}
+
+PACKAGE बनाने के चरण (Windows PowerShell):
+1. Source project पर npm install चलाएँ।
+2. package.json में version बढ़ाएँ और सही GitHub owner/repo भरें (Online Update के लिए)।
+3. npm run dist से Windows Setup EXE बनाएँ।
+4. PowerShell में चलाएँ:
+   .\CREATE-CHATGPT-UPDATE-ZIP.ps1 -SetupExe ".\dist\Sitaram Dairy Genius Setup 2.2.1.exe" -Version "2.2.1"
+   Setup EXE का वास्तविक नाम अपने dist folder के अनुसार दें।
+5. बनी Sitaram-Dairy-Genius-Update-2.2.1.zip यूज़र को दें।
+6. यूज़र ऐप → Settings → App Update Center → Select Update ZIP & Install से ZIP चुनता है।
+
+सुरक्षा:
+- ऐप manifest, appId, version, installer filename और SHA-256 verify करता है।
+- Update से पहले local dairy-data.json का backup Documents\SitaramDairyBackups में बनता है।
+- ZIP में EXE केवल भरोसेमंद स्रोत से लें। SHA-256 integrity जाँच है; यह publisher identity/signature का विकल्प नहीं है।
+- यदि Windows UAC/SmartScreen चेतावनी दे तो बिना भरोसे के अनुमति न दें।
+- Update से पहले अलग USB/drive पर भी डेटा Backup रखना अच्छा है।
+
+सीमाएँ:
+- ZIP Update केवल Installed Windows app में चलता है; development mode में नहीं।
+- इस source package में Update ZIP चुनने/जाँचने/Setup चलाने की सुविधा जोड़ी गई है। यहाँ Windows EXE build या वास्तविक Windows installation test नहीं किया गया।

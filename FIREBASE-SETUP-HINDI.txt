@@ -1,0 +1,50 @@
+SITARAM DAIRY GENIUS — FIREBASE SETUP (HINDI)
+================================================
+
+चार Firebase fields कहाँ से मिलेंगे?
+1. https://console.firebase.google.com खोलें और अपना Project चुनें।
+2. ⚙ Project settings > General खोलें।
+3. Your apps में Web app चुनें। Web app न हो तो Add app > Web (</>) से बनाएं।
+4. SDK setup and configuration में Config चुनें। वहाँ दिखने वाले मान इस प्रकार भरें:
+
+   Firebase API Key  = apiKey
+   Auth Domain       = authDomain (आमतौर पर PROJECT-ID.firebaseapp.com)
+   Project ID        = projectId
+   App ID             = appId
+
+इनमें अपनी तरफ से कोई value न बनाएं। Firebase से जस की तस copy करें।
+Firebase API key वेब ऐप की public configuration का हिस्सा है; Google password,
+OTP या Service Account private key कभी ऐप में न डालें और किसी को न भेजें।
+
+Google Login चालू करने के लिए:
+5. Firebase Console > Authentication > Sign-in method > Google > Enable > Save.
+6. Authentication > Settings > Authorized domains में Firebase द्वारा मांगे गए
+   domain जोड़ें (आमतौर पर आपका project-id.firebaseapp.com और localhost यदि लागू हो)।
+7. Build > Firestore Database > Create database से Firestore बनाएं।
+
+Firestore Rules (हर user केवल अपना backup पढ़/लिख सके):
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /dairyBackups/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
+
+ऐप में:
+8. Settings & Backup में चारों fields भरें > Save Firebase Configuration.
+9. Sign in with Google > Backup to Cloud.
+10. दूसरे PC पर वही Firebase config भरें, उसी Google account से sign in करें,
+    फिर Restore from Cloud दबाएं। Restore मौजूदा local data को बदलता है; पहले local
+    backup अवश्य रखें।
+
+ध्यान दें:
+- Offline Dairy records और daily local JSON backups बिना Firebase के भी चलते हैं।
+- Cloud backup के लिए internet, Firebase configuration और Firestore जरूरी हैं।
+- कुछ Windows/Electron builds में Google popup login को origin/authorized-domain
+  restrictions रोक सकती हैं। ऐसी स्थिति में app का error message देखें; Firebase
+  config सही होने पर भी login न चले तो hosted HTTPS OAuth sign-in flow की जरूरत होगी।
+- यह source package है; Windows Setup.exe इस environment में build/test नहीं किया गया।
+  Windows PC पर Node.js LTS install करके BUILD-WINDOWS.bat चलाएं। Installed app
+  को Python या Node.js की जरूरत नहीं होगी।
