@@ -1,24 +1,122 @@
-name: Build and publish Windows app update
+name: Build Windows app and ChatGPT ZIP update
+
 on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'package.json वाला version, जैसे 2.2.3'
+        required: true
+        type: string
+
 permissions:
   contents: write
+
+concurrency:
+  group: sitaram-release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: windows-latest
     steps:
-      - name: Checkout
+      - name: Checkout source
         uses: actions/checkout@v4
-      - name: Setup Node.js
+
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+
       - name: Install dependencies
-        run: npm install
-      - name: Build and publish installer/update feed
-        run: npm run dist -- --publish always
+        run: npm ci
+
+      - name: Build Windows installer and portable app
+        run: npm run dist -- --publish never
+
+      - name: Create ChatGPT ZIP and publish release assets
+        shell: pwsh
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REQUESTED_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') {
+            $version = ($env:REQUESTED_VERSION ?? '').Trim()
+          } else {
+            $tagFromPush = $env:GITHUB_REF_NAME
+            if ($tagFromPush -notmatch '^v(\d+\.\d+\.\d+)$') {
+              throw "Invalid tag: $tagFromPush. Expected vX.Y.Z."
+            }
+            $version = $Matches[1]
+          }
+
+          if ($version -notmatch '^\d+\.\d+\.\d+$') {
+            throw "Invalid version: $version. Use a version like 2.2.3."
+          }
+
+          $tag = "v$version"
+          $packageVersion = (Get-Content -LiteralPath 'package.json' -Raw | ConvertFrom-Json).version
+          if ($packageVersion -ne $version) {
+            throw "Requested/tag version ($version) does not match package.json version ($packageVersion). Update and commit package.json first."
+          }
+
+          $dist = Join-Path $PWD 'dist'
+          $originalSetup = Join-Path $dist "Sitaram Dairy Genius Setup $version.exe"
+          $originalBlockmap = "$originalSetup.blockmap"
+          $setupName = "Sitaram-Dairy-Genius-Setup-$version.exe"
+          $setup = Join-Path $dist $setupName
+          $blockmap = "$setup.blockmap"
+          $latest = Join-Path $dist 'latest.yml'
+
+          foreach ($required in @($originalSetup, $originalBlockmap)) {
+            if (!(Test-Path -LiteralPath $required -PathType Leaf)) {
+              throw "Required build output not found: $required"
+            }
+          }
+
+          Copy-Item -LiteralPath $originalSetup -Destination $setup -Force
+          Copy-Item -LiteralPath $originalBlockmap -Destination $blockmap -Force
+
+          # Build a matching electron-updater feed with the exact public installer name.
+          $sha512Hex = (Get-FileHash -LiteralPath $setup -Algorithm SHA512).Hash
+          $sha512Bytes = [Convert]::FromHexString($sha512Hex)
+          $sha512Base64 = [Convert]::ToBase64String($sha512Bytes)
+          $size = (Get-Item -LiteralPath $setup).Length
+          $releaseDate = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
+          $latestLines = @(
+            "version: $version"
+            'files:'
+            "  - url: $setupName"
+            "    sha512: $sha512Base64"
+            "    size: $size"
+            "path: $setupName"
+            "sha512: $sha512Base64"
+            "releaseDate: '$releaseDate'"
+          )
+          [IO.File]::WriteAllLines($latest, $latestLines, [Text.UTF8Encoding]::new($false))
+
+          # Create the ZIP format accepted by the installed app's ChatGPT ZIP Update.
+          $updateZip = Join-Path $dist "Sitaram-Dairy-Genius-Update-$version.zip"
+          & pwsh -NoLogo -NoProfile -File '.\CREATE-CHATGPT-UPDATE-ZIP.ps1' -SetupExe $setup -Version $version -OutputZip $updateZip
+          if ($LASTEXITCODE -ne 0) { throw 'Could not create the ChatGPT ZIP update package.' }
+          if (!(Test-Path -LiteralPath $updateZip -PathType Leaf)) { throw 'ChatGPT ZIP update was not created.' }
+
+          # Reuse an existing release or create it for the tag/version.
+          gh release view $tag --repo $env:GH_REPO *> $null
+          $releaseViewExit = $LASTEXITCODE
+          if ($releaseViewExit -ne 0) {
+            gh release create $tag --repo $env:GH_REPO --title "Sitaram Dairy Genius $version" --notes "Sitaram Dairy Genius $version. Download the ChatGPT ZIP Update asset and select it in the installed app." --target $env:GITHUB_SHA
+            if ($LASTEXITCODE -ne 0) { throw "Could not create GitHub Release $tag." }
+          }
+
+          # Publish installer, feed, blockmap, and the in-app ZIP updater package.
+          gh release upload $tag $setup $blockmap $latest $updateZip --repo $env:GH_REPO --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Could not upload one or more release assets.' }
+
+          Write-Host "SUCCESS: $tag published with $setupName, latest.yml, blockmap and $([IO.Path]::GetFileName($updateZip))." -ForegroundColor Green
