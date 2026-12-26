@@ -1,7 +1,7 @@
 {
   "name": "sitaram-dairy-genius",
-  "version": "2.2.0",
-  "description": "Sitaram Dairy Genius \u2014 Professional Offline-First Desktop Dairy Management",
+  "version": "2.2.1",
+  "description": "Sitaram Dairy Genius — Professional Offline-First Desktop Dairy Management",
   "main": "electron/main.js",
   "author": "Sitaram Dairy",
   "license": "UNLICENSED",
