@@ -181,6 +181,10 @@ app.whenReady().then(() => {
 
   ipcMain.handle('dairy:info', () => ({
     isDesktop: true,
+    appName: app.getName(),
+    appVersion: app.getVersion(),
+    isPackaged: app.isPackaged,
+    platform: process.platform,
     dataFile: getDataFilePath(),
     backupDir: getBackupDir()
   }));
@@ -207,7 +211,8 @@ app.whenReady().then(() => {
       });
       const manifestPath = path.join(stage, 'manifest.json');
       if (!fs.existsSync(manifestPath)) throw new Error('manifest.json नहीं मिला। यह Sitaram Update ZIP नहीं है।');
-      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      const manifestText = fs.readFileSync(manifestPath, 'utf8').replace(/^\uFEFF/, '');
+      const manifest = JSON.parse(manifestText);
       if (manifest.format !== 'sitaram-dairy-update' || manifest.formatVersion !== 1 || manifest.appId !== 'in.sitaramdairy.genius') throw new Error('यह Update ZIP इस ऐप के लिए मान्य नहीं है।');
       if (!/^\d+\.\d+\.\d+$/.test(String(manifest.version || ''))) throw new Error('Update ZIP में सही version नहीं है।');
       if (typeof manifest.installer !== 'string' || path.basename(manifest.installer) !== manifest.installer || !manifest.installer.toLowerCase().endsWith('.exe')) throw new Error('Installer filename मान्य नहीं है।');

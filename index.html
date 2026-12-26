@@ -531,6 +531,41 @@ tbody tr td:last-child{border-right:1px solid #e4eee6;border-radius:0 9px 9px 0}
 .entry-refresh-btn{white-space:nowrap;border:1px solid #b7d9c2!important;background:#effaf2!important;color:#176b3a!important;border-radius:10px!important;padding:8px 12px!important;font-weight:700;cursor:pointer}
 .entry-refresh-btn:hover{background:#dff4e5!important;transform:translateY(-1px)}
 .entry-refresh-btn:focus-visible{outline:3px solid rgba(22,160,90,.22)}
+
+/* Regular customer account & non-blocking input recovery (2.2.2) */
+.customer-sale-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.customer-sale-tabs button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:11px;padding:10px 15px;font-weight:800}
+.customer-sale-tabs button.active{background:#087f5b;color:#fff;border-color:#087f5b}
+.customer-account-panel{display:none}.customer-account-panel.active{display:block}
+.customer-account-form{padding:16px;border:1px solid #cce8d8;border-radius:16px;background:linear-gradient(135deg,#f2fff7,#f4f8ff);margin:12px 0}
+.customer-account-form .formgrid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));align-items:end}
+.customer-account-form label,.customer-payment-form label{display:block;font-size:12px;font-weight:800;margin-bottom:5px}
+.customer-account-form input,.customer-account-form select,.customer-payment-form input,.customer-payment-form select{width:100%;min-width:0}
+.customer-account-highlight{border-left:4px solid #0b9b68}
+.customer-account-actions{display:flex;gap:6px;flex-wrap:wrap}
+.customer-cycle-tools{display:flex;gap:10px;align-items:end;flex-wrap:wrap;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:13px}
+.customer-cycle-tools label{display:grid;gap:5px;font-size:12px;font-weight:800}
+.customer-cycle-tools input,.customer-cycle-tools select{min-width:145px}
+.customer-payment-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.customer-ledger-positive{color:var(--warn);font-weight:800}.customer-ledger-clear{color:var(--brand);font-weight:800}
+.global-refresh-btn{border:1px solid #b7d9c2!important;background:#effaf2!important;color:#176b3a!important;border-radius:10px!important;font-weight:800}
+@media(max-width:650px){.customer-sale-tabs button{flex:1}.customer-cycle-tools{align-items:stretch}.customer-cycle-tools label{width:100%}.customer-cycle-tools input,.customer-cycle-tools select{width:100%}}
+
+/* Version and About enhancements (2.2.2) */
+.version-strip{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:-4px 0 16px}
+.version-strip .pill{font-size:12px;padding:6px 11px}
+.version-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.version-card{border:1px solid var(--line);border-radius:13px;padding:13px 15px;background:var(--panel)}
+.version-card small{display:block;color:var(--muted);font-weight:700;margin-bottom:4px}
+.version-card strong{font-size:20px;color:var(--brand);overflow-wrap:anywhere}
+.about-hero{display:flex;align-items:center;gap:18px;padding:22px;border-radius:18px;background:linear-gradient(115deg,#063d2b,#087f5b 60%,#20b875);color:#fff;box-shadow:var(--shadow)}
+.about-logo{width:72px;height:72px;flex:0 0 72px;border-radius:18px;background:#ffffff20;display:grid;place-items:center;font-size:42px}
+.about-hero h2{margin:0 0 4px;font-size:25px}.about-hero p{margin:0;color:#ddffed}
+.history-list{display:grid;gap:9px;margin-top:12px}
+.history-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.history-item strong{display:block}.history-item small{color:var(--muted)}
+@media(max-width:650px){.version-cards{grid-template-columns:1fr}.about-hero{align-items:flex-start;padding:16px}.about-logo{width:54px;height:54px;flex-basis:54px;font-size:32px}.history-item{align-items:flex-start;flex-direction:column}}
+
 </style>
 <meta name="theme-color" content="#075331">
 </head>
@@ -555,6 +590,7 @@ tbody tr td:last-child{border-right:1px solid #e4eee6;border-radius:0 9px 9px 0}
       <button data-page="scanner">▧ &nbsp; <span data-i18n="nav_scanner">Photo Scanner</span></button>
       <button data-page="assistant">✦ &nbsp; <span data-i18n="nav_assistant">AI Assistant</span></button>
       <button data-page="settings">⚙ &nbsp; <span data-i18n="nav_settings">Settings & Backup</span></button>
+      <button data-page="about">ⓘ &nbsp; <span>About Sitaram Dairy</span></button>
     </nav>
     <div class="sidefoot" id="storageBadge">
       Storage: Checking...<br>Auto-backup active in desktop mode.
@@ -570,6 +606,7 @@ tbody tr td:last-child{border-right:1px solid #e4eee6;border-radius:0 9px 9px 0}
       <div class="row">
         <span class="save-indicator" id="saveIndicator" aria-live="polite">● Ready</span>
         <span class="pill" id="modePill">● LOCAL MODE</span>
+        <button class="global-refresh-btn" onclick="refreshWholeApp()" title="Refresh the current screen without closing the app">↻ Refresh App</button>
         <button class="secondary" onclick="openFarmerModal()">＋ Farmer</button>
         <button onclick="go('milk');document.getElementById('qCode').focus()">＋ Quick Milk (F2)</button>
       </div>
@@ -584,6 +621,10 @@ tbody tr td:last-child{border-right:1px solid #e4eee6;border-radius:0 9px 9px 0}
         </div>
         <div class="hero-cows" aria-hidden="true">🐄 🐃 🐄</div>
         <div class="hero-badge">🥛 Pure Collection<br><b>Every Drop Counted</b></div>
+      </div>
+      <div class="version-strip" aria-label="Application version">
+        <span class="pill" id="dashboardVersionBadge">App Version: checking…</span>
+        <span class="muted" id="dashboardUpdateBadge">Updates: check in Settings → App Update Center</span>
       </div>
 
       <div class="grid premium-metrics" id="metrics"></div>
@@ -822,14 +863,54 @@ tbody tr td:last-child{border-right:1px solid #e4eee6;border-radius:0 9px 9px 0}
     </section>
 
     <section id="customerSales" class="section">
-      <div class="toolbar"><h2>Customer Sales & Collection Ledger</h2><div class="row"><button onclick="openCustomerSaleModal()">＋ New Customer Sale</button></div></div>
-      <div class="hint">गाय / भैंस के दूध और अन्य Products की बिक्री, Cash / UPI / उधार तथा आंशिक भुगतान का पूरा रिकॉर्ड।</div>
-      <div class="sales-summary" id="customerSalesSummary"></div>
-      <div class="row" style="margin:12px 0"><input id="customerSaleSearch" placeholder="Search customer, mobile or product..." oninput="renderCustomerSales()" style="max-width:360px"><select id="customerSaleFilter" onchange="renderCustomerSales()" style="max-width:180px"><option value="all">All Sales</option><option value="pending">Pending Balance</option><option value="paid">Fully Paid</option></select></div>
-      <div class="tablewrap" id="customerSalesTable"></div>
-      <h3 style="margin-top:22px">Customer-wise Ledger</h3><div class="tablewrap" id="customerLedgerTable"></div>
+      <div class="toolbar"><h2>Milk Sales & Customer Accounts</h2><div class="row"><button onclick="openCustomerSaleModal()">＋ Quick Cash / Walk-in Sale</button></div></div>
+      <div class="hint">Cash / UPI / रोज की बिक्री पहले की तरह अलग रहेगी। नियमित ग्राहक के लिए अलग खाता बनाकर रोज का तय दूध, 10-दिन का बिल, पिछला बकाया और भुगतान यहाँ संभालें।</div>
+      <div class="customer-sale-tabs" role="tablist" aria-label="Customer sales modes">
+        <button id="customerCashTab" class="active" type="button" onclick="showCustomerSalesTab('cash')">🧾 Cash / Walk-in Sales</button>
+        <button id="customerAccountTab" type="button" onclick="showCustomerSalesTab('accounts')">👥 Regular Customer Accounts</button>
+      </div>
+      <div id="customerCashSalesPanel" class="customer-account-panel active">
+        <div class="sales-summary" id="customerSalesSummary"></div>
+        <div class="row" style="margin:12px 0"><input id="customerSaleSearch" placeholder="Search customer, mobile or product..." oninput="renderCustomerSales()" style="max-width:360px"><select id="customerSaleFilter" onchange="renderCustomerSales()" style="max-width:180px"><option value="all">All Sales</option><option value="pending">Pending Balance</option><option value="paid">Fully Paid</option></select></div>
+        <div class="tablewrap" id="customerSalesTable"></div>
+        <h3 style="margin-top:22px">Walk-in Customer Summary</h3><div class="tablewrap" id="customerLedgerTable"></div>
+      </div>
+      <div id="customerAccountsPanel" class="customer-account-panel">
+        <div class="hint customer-account-highlight">Regular account customers के लिए fixed daily milk quantity और rate सेट करें। Generate 10-Day Bill करने पर चुने हुए cycle के हर बीते दिन की entry बनेगी (duplicate entry नहीं बनेगी)। पिछले unpaid balance अगले bill में अपने-आप जुड़ता है।</div>
+        <div class="grid" id="customerAccountSummary"></div>
+        <div class="card customer-account-form">
+          <div class="toolbar"><div><h3 id="customerAccountFormTitle">＋ Add Regular Customer Account</h3><div class="muted">यह खाता केवल तय मात्रा में रोज दूध लेने वाले ग्राहक के लिए है।</div></div><button class="ghost sm" type="button" onclick="resetCustomerAccountForm()">Clear Form</button></div>
+          <form id="customerAccountForm" onsubmit="saveCustomerAccount(event)">
+            <input type="hidden" id="caId">
+            <div class="formgrid">
+              <div><label>Customer Name *</label><input id="caName" required maxlength="80" placeholder="Customer name"></div>
+              <div><label>Mobile</label><input id="caMobile" inputmode="numeric" maxlength="15" placeholder="Mobile number"></div>
+              <div><label>Milk Type</label><select id="caMilkType"><option>Cow Milk</option><option>Buffalo Milk</option><option>Mixed Milk</option></select></div>
+              <div><label>Fixed Daily Quantity (L) *</label><input id="caDailyQty" type="number" min="0.001" step="0.001" required value="1"></div>
+              <div><label>Rate per Litre (₹) *</label><input id="caRate" type="number" min="0.01" step="0.01" required value="0"></div>
+              <div><label>Account Start Date</label><input id="caStartDate" type="date" required></div>
+              <div><label>Opening Balance (₹)</label><input id="caOpeningBalance" type="number" step="0.01" value="0"><small class="muted">पुराना बकाया हो तो राशि डालें।</small></div>
+              <div><label>Account Status</label><select id="caActive"><option value="yes">Active</option><option value="no">Inactive</option></select></div>
+              <div><label>Address / Notes</label><input id="caNotes" maxlength="140" placeholder="Optional"></div>
+              <div><button type="submit">💾 Save Customer Account</button></div>
+            </div>
+          </form>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <div class="toolbar"><div><h3>🧾 10-Day Customer Billing</h3><div class="muted">Cycle 1: 1–10 · Cycle 2: 11–20 · Cycle 3: 21–Month End</div></div></div>
+          <div class="customer-cycle-tools">
+            <label>Billing Month<input type="month" id="customerCycleMonth" onchange="renderCustomerAccounts()"></label>
+            <label>10-Day Cycle<select id="customerCycleStart" onchange="renderCustomerAccounts()"><option value="1">Cycle 1 (1–10)</option><option value="11">Cycle 2 (11–20)</option><option value="21">Cycle 3 (21–End)</option></select></label>
+            <button type="button" onclick="generateCustomerCycleBills()">⚡ Generate Daily Entries & Bills</button>
+            <button type="button" class="secondary" onclick="renderCustomerAccounts()">↻ Refresh Bills</button>
+          </div>
+          <div class="hint" id="customerCycleMessage">Cycle चुनकर Generate Daily Entries & Bills दबाएँ। आज से आगे की तारीखों की entry नहीं बनेगी।</div>
+          <div class="tablewrap" id="customerAccountBillsTable"></div>
+        </div>
+        <div class="card" style="margin-top:14px"><h3>👥 Regular Customer Directory</h3><div class="tablewrap" id="customerAccountsTable"></div></div>
+        <div class="card" style="margin-top:14px"><div class="toolbar"><div><h3>📒 Customer Account Ledger</h3><div class="muted">Daily milk debit, received payments और running balance.</div></div><select id="customerAccountLedgerSelect" onchange="renderCustomerAccountLedger()" style="max-width:280px"><option value="">Select customer account</option></select></div><div class="tablewrap" id="customerAccountLedgerTable"></div></div>
+      </div>
     </section>
-
     <section id="accounts" class="section">
       <div class="toolbar">
         <h2>Farmer Accounts / Ledger</h2>
@@ -1009,13 +1090,19 @@ tbody tr td:last-child{border-right:1px solid #e4eee6;border-radius:0 9px 9px 0}
 
         <div class="card" style="margin-top:14px;grid-column:1/-1;border:1px solid #8ab8ff!important">
           <h3>🔄 App Update Center</h3>
-          <p class="muted">अब नए Version उपलब्ध होने पर यहीं से Update चेक और डाउनलोड कर सकेंगे। Update लगाने से पहले आपके Dairy Data का अलग Backup बनाया जाएगा।</p>
+          <p class="muted">यहाँ से GitHub पर प्रकाशित नए Version चेक और डाउनलोड करें। Update लगाने से पहले आपके Dairy Data का अलग Backup बनाया जाएगा।</p>
+          <div class="version-cards">
+            <div class="version-card"><small>अभी Installed Version</small><strong id="currentAppVersion">लोड हो रहा है…</strong></div>
+            <div class="version-card"><small>GitHub पर Latest Version</small><strong id="latestAppVersion">अभी चेक नहीं हुआ</strong></div>
+          </div>
           <div class="row">
             <button onclick="checkAppUpdates()">🔎 Check for Updates</button>
             <button class="secondary" id="downloadAppUpdateBtn" onclick="downloadAppUpdate()" disabled>⬇ Download Update</button>
             <button class="ghost" id="installAppUpdateBtn" onclick="installAppUpdate()" disabled>↻ Restart & Install</button>
           </div>
           <p id="appUpdateStatus" class="hint" role="status" aria-live="polite" style="margin-top:10px">ऐप Update चेक करने के लिए Check for Updates दबाएँ।</p>
+          <h4 style="margin:16px 0 6px">🕘 Update History</h4>
+          <div id="updateHistoryList" class="history-list"><div class="muted">अभी कोई Update History उपलब्ध नहीं है।</div></div>
           <hr style="margin:16px 0;border:0;border-top:1px solid #dbe5f2">
           <h4>📦 ChatGPT ZIP से Update</h4>
           <p class="muted">ChatGPT से मिली Sitaram Update ZIP चुनें। ZIP में मान्य manifest, SHA-256 और Windows Setup EXE होना जरूरी है।</p>
@@ -1041,6 +1128,25 @@ tbody tr td:last-child{border-right:1px solid #e4eee6;border-radius:0 9px 9px 0}
         <h3>Data & Reset</h3>
         <p class="muted">When running the Windows Desktop EXE, data is saved directly on your PC with daily auto-backups. Keep a copy on USB/external drive too.</p>
         <button class="danger" onclick="resetAllData()">Reset All Local Data</button>
+      </div>
+    </section>
+
+    <section id="about" class="section">
+      <div class="about-hero">
+        <div class="about-logo">🥛</div>
+        <div><div class="hero-kicker">OFFLINE-FIRST DAIRY MANAGEMENT</div><h2>Sitaram Dairy Genius</h2><p>आपकी डेयरी का हिसाब, रिकॉर्ड और रिपोर्ट — एक ही जगह।</p></div>
+      </div>
+      <div class="grid" style="margin-top:14px">
+        <div class="card"><span class="metriclabel">CURRENT APP VERSION</span><div class="metric" id="aboutAppVersion">लोड हो रहा है…</div><p class="muted">Installed Windows application version.</p></div>
+        <div class="card"><span class="metriclabel">APP EDITION</span><div class="metric" style="font-size:22px">PC Edition</div><p class="muted">Offline-first desktop dairy management.</p></div>
+        <div class="card"><span class="metriclabel">UPDATE CHANNEL</span><div class="metric" style="font-size:22px">GitHub Stable</div><p class="muted">Published stable updates are available through Settings → App Update Center.</p></div>
+        <div class="card"><span class="metriclabel">DATA STORAGE</span><div class="metric" style="font-size:22px">Local PC</div><p class="muted">Your dairy data stays on this PC. Daily backups are stored in Documents → SitaramDairyBackups.</p></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>About this software</h3>
+        <p>Sitaram Dairy Genius helps manage milk collection, Fat/SNF rates, farmer ledger, payments, sales, stock and business reports.</p>
+        <p class="muted">Software Publisher: Sitaram Dairy · Application ID: in.sitaramdairy.genius</p>
+        <p class="muted">For the latest version, open Settings & Backup → App Update Center and select Check for Updates.</p>
       </div>
     </section>
 
@@ -1144,6 +1250,20 @@ tbody tr td:last-child{border-right:1px solid #e4eee6;border-radius:0 9px 9px 0}
   <div class="actions"><button class="ghost" onclick="closeModal('customerSaleModal')">Cancel</button><button onclick="saveCustomerSale()">Save Sale</button></div>
 </div></div>
 
+<div class="modal" id="customerAccountPaymentModal"><div class="dialog"><h2>Receive Regular Customer Payment</h2><input type="hidden" id="caPayAccountId">
+  <div class="hint" id="caPayBalanceHint">Outstanding: ₹0.00</div>
+  <form id="customerAccountPaymentForm" onsubmit="saveCustomerAccountPayment(event)">
+    <div class="customer-payment-form">
+      <div><label>Payment Date</label><input id="caPayDate" type="date" required></div>
+      <div><label>Amount Received (₹)</label><input id="caPayAmount" type="number" min="0.01" step="0.01" required></div>
+      <div><label>Payment Mode</label><select id="caPayMode"><option>Cash</option><option>UPI</option><option>Bank</option><option>Cheque</option><option>Other</option></select></div>
+      <div><label>Reference No.</label><input id="caPayRef" maxlength="40" placeholder="Optional receipt / UPI ref"></div>
+      <div style="grid-column:1/-1"><label>Note</label><input id="caPayNote" maxlength="140" placeholder="Optional note"></div>
+    </div>
+    <div class="actions"><button class="ghost" type="button" onclick="closeModal('customerAccountPaymentModal')">Cancel</button><button type="submit">Save Payment & Clear Due</button></div>
+  </form>
+</div></div>
+
 <div class="modal" id="rateModal">
   <div class="dialog">
     <h2>Rate Chart Manager</h2>
@@ -1202,6 +1322,10 @@ const fresh = {
   products: [],
   issues: [],
   customerSales: [],
+  customerAccounts: [],
+  customerAccountEntries: [],
+  customerAccountPayments: [],
+  customerAccountBills: [],
   payments: [],
   advances: [],
   expenses: [],
@@ -1225,7 +1349,7 @@ function mergeDb(raw) {
   const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const merged = { ...structuredClone(fresh), ...source };
   // Older backups may not contain newer modules; malformed collections must not crash the UI.
-  for (const key of ['farmers','milk','products','issues','customerSales','payments','advances','expenses','manualEntries','rates']) {
+  for (const key of ['farmers','milk','products','issues','customerSales','customerAccounts','customerAccountEntries','customerAccountPayments','customerAccountBills','payments','advances','expenses','manualEntries','rates']) {
     if (!Array.isArray(source[key])) merged[key] = [];
   }
   merged.settings = { ...structuredClone(fresh.settings), ...(source.settings && typeof source.settings === 'object' ? source.settings : {}) };
@@ -1253,13 +1377,15 @@ async function initStorage() {
       }
       const info = await window.dairyDesktop.getInfo();
       document.getElementById('modePill').textContent = '● DESKTOP PC MODE';
-      document.getElementById('storageBadge').innerHTML = 'Desktop PC Storage Active<br>Auto-backups saved daily.';
+      document.getElementById('storageBadge').innerHTML = 'Desktop PC Storage Active<br>Auto-backups saved daily.<br><b>Version ' + String(info.appVersion || '—') + '</b>';
       document.getElementById('backupPathInfo').textContent = 'Auto-backups folder: ' + info.backupDir;
+      initializeAppVersionInfo(info);
     } catch (e) {
       console.error(e);
     }
   } else {
     document.getElementById('storageBadge').innerHTML = 'Browser Local Mode<br>Export JSON backup daily.';
+    initializeAppVersionInfo({ appVersion: 'Browser Preview', isPackaged: false, platform: 'browser' });
   }
   applyThemeAndLang();
   fillFirebaseConfig();
@@ -1275,6 +1401,123 @@ function notify(message, type = 'success') {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
 }
+
+const APP_VERSION_HISTORY_KEY = 'SDG_APP_VERSION_HISTORY_V1';
+const APP_LAST_SEEN_VERSION_KEY = 'SDG_APP_LAST_SEEN_VERSION_V1';
+const APP_LATEST_VERSION_KEY = 'SDG_APP_LATEST_VERSION_V1';
+let currentAppVersionValue = 'Unknown';
+
+function readAppVersionHistory() {
+  try {
+    const value = JSON.parse(localStorage.getItem(APP_VERSION_HISTORY_KEY) || '[]');
+    return Array.isArray(value) ? value : [];
+  } catch (_) { return []; }
+}
+
+function renderAppVersionInfo() {
+  const current = currentAppVersionValue || 'Unknown';
+  const latest = localStorage.getItem(APP_LATEST_VERSION_KEY) || 'अभी चेक नहीं हुआ';
+  ['dashboardVersionBadge','currentAppVersion','aboutAppVersion'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = id === 'dashboardVersionBadge' ? `App Version: ${current}` : current;
+  });
+  const latestEl = document.getElementById('latestAppVersion');
+  if (latestEl) latestEl.textContent = latest;
+  const dashboardUpdate = document.getElementById('dashboardUpdateBadge');
+  if (dashboardUpdate) dashboardUpdate.textContent = latest === 'अभी चेक नहीं हुआ' ? 'Updates: अभी चेक नहीं हुआ' : `Latest available: ${latest}`;
+
+  const list = document.getElementById('updateHistoryList');
+  if (!list) return;
+  const history = readAppVersionHistory();
+  list.replaceChildren();
+  if (!history.length) {
+    const empty = document.createElement('div');
+    empty.className = 'muted';
+    empty.textContent = 'अभी कोई Update History उपलब्ध नहीं है।';
+    list.appendChild(empty);
+    return;
+  }
+  history.slice().reverse().slice(0, 10).forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'history-item';
+    const left = document.createElement('div');
+    const title = document.createElement('strong');
+    title.textContent = item.from ? `${item.from} → ${item.to}` : `पहली बार Version ${item.to} शुरू हुआ`;
+    const sub = document.createElement('small');
+    const date = new Date(item.at);
+    sub.textContent = Number.isNaN(date.getTime()) ? 'तारीख उपलब्ध नहीं' : date.toLocaleString('en-IN');
+    left.append(title, sub);
+    const tag = document.createElement('span');
+    tag.className = 'pill';
+    tag.textContent = item.from ? 'Updated' : 'Installed';
+    row.append(left, tag);
+    list.appendChild(row);
+  });
+}
+
+function initializeAppVersionInfo(info = {}) {
+  currentAppVersionValue = String(info.appVersion || 'Unknown');
+  const previous = localStorage.getItem(APP_LAST_SEEN_VERSION_KEY);
+  if (previous && previous !== currentAppVersionValue && currentAppVersionValue !== 'Unknown') {
+    const history = readAppVersionHistory();
+    history.push({ from: previous, to: currentAppVersionValue, at: new Date().toISOString() });
+    localStorage.setItem(APP_VERSION_HISTORY_KEY, JSON.stringify(history.slice(-30)));
+    notify(`अपडेट सफल! अब Sitaram Dairy Genius ${currentAppVersionValue} चल रहा है।`);
+  } else if (!previous && currentAppVersionValue !== 'Unknown') {
+    const history = readAppVersionHistory();
+    history.push({ from: '', to: currentAppVersionValue, at: new Date().toISOString() });
+    localStorage.setItem(APP_VERSION_HISTORY_KEY, JSON.stringify(history.slice(-30)));
+  }
+  if (currentAppVersionValue !== 'Unknown') localStorage.setItem(APP_LAST_SEEN_VERSION_KEY, currentAppVersionValue);
+  renderAppVersionInfo();
+}
+
+function rememberLatestAppVersion(version) {
+  if (!version) return;
+  const value = String(version);
+  localStorage.setItem(APP_LATEST_VERSION_KEY, value);
+  renderAppVersionInfo();
+}
+
+// Non-blocking alerts keep data-entry focus alive after warnings. Confirm/Prompt restore focus too.
+let lastEditableFocus = null;
+document.addEventListener('focusin', event => {
+  const el = event.target;
+  if (el && el.matches('input:not([type=hidden]),select,textarea') && !el.disabled) lastEditableFocus = el;
+}, true);
+function restoreEntryFocus(target) {
+  const candidate = target && target.isConnected && target.offsetParent !== null && !target.disabled ? target :
+    (lastEditableFocus && lastEditableFocus.isConnected && lastEditableFocus.offsetParent !== null && !lastEditableFocus.disabled ? lastEditableFocus : null);
+  if (candidate) {
+    candidate.focus({ preventScroll: true });
+    if (candidate.tagName === 'INPUT' && candidate.type !== 'date' && candidate.type !== 'checkbox' && candidate.type !== 'radio') {
+      try { const p = candidate.value.length; candidate.setSelectionRange(p, p); } catch (_) {}
+    }
+  }
+}
+(function installDialogFocusGuard(){
+  const nativeAlert = window.alert.bind(window);
+  const nativeConfirm = window.confirm.bind(window);
+  const nativePrompt = window.prompt.bind(window);
+  window.alert = message => {
+    const text = String(message ?? '');
+    if (document.getElementById('appToast')) notify(text, 'error');
+    else nativeAlert(text);
+    // A toast is non-modal, so the current cursor is intentionally not moved.
+  };
+  window.confirm = message => {
+    const target = document.activeElement && document.activeElement.matches?.('input,select,textarea') ? document.activeElement : lastEditableFocus;
+    const result = nativeConfirm(String(message ?? ''));
+    setTimeout(() => restoreEntryFocus(target), 30);
+    return result;
+  };
+  window.prompt = (message, value) => {
+    const target = document.activeElement && document.activeElement.matches?.('input,select,textarea') ? document.activeElement : lastEditableFocus;
+    const result = nativePrompt(String(message ?? ''), value ?? '');
+    setTimeout(() => restoreEntryFocus(target), 30);
+    return result;
+  };
+})();
 
 function persist() {
   const indicator = document.getElementById('saveIndicator');
@@ -1377,7 +1620,7 @@ function go(page) {
   const titles = {
     dashboard: 'Dashboard', milk: 'Milk Collection Counter', rateCalc: 'Per Fat / SNF Rate Calculator', farmers: 'Farmers', customerSales: 'Customer Sales & Ledger',
     payments: '10-Day Payments', dairyReport: 'Dairy Business Report', products: 'Products & Stock', accounts: 'Farmer Ledger',
-    reports: 'Reports & Export', scanner: 'Photo Slip Scanner', assistant: 'Local Dairy Assistant', settings: 'Settings & Backup'
+    reports: 'Reports & Export', scanner: 'Photo Slip Scanner', assistant: 'Local Dairy Assistant', settings: 'Settings & Backup', about: 'About Sitaram Dairy Genius', about: 'About Sitaram Dairy Genius'
   };
   document.getElementById('pageTitle').textContent = titles[page] || 'Sitaram Dairy';
   renderAll();
@@ -2220,6 +2463,161 @@ function renderCustomerSales(){const sales=db.customerSales||[],q=(document.getE
  const total=sales.reduce((a,x)=>a+x.total,0),paid=sales.reduce((a,x)=>a+x.paid,0),due=total-paid;document.getElementById('customerSalesSummary').innerHTML=[['Total Sales',money(total)],['Received',money(paid)],['Outstanding',money(due)],['Transactions',sales.length]].map(([a,b])=>`<div class="card"><div class="metriclabel">${a}</div><div class="metric">${b}</div></div>`).join('');
  document.getElementById('customerSalesTable').innerHTML=table(['Date','Customer','Mobile','Item','Qty','Rate','Total','Paid','Balance','Mode','Action'],list.slice().reverse().map(x=>[fmtDate(x.date),esc(x.customer),esc(x.mobile||'—'),esc(x.productName||x.type),x.qty,money(x.rate),money(x.total),money(x.paid),`<b style="color:${x.balance>0?'var(--warn)':'var(--brand)'}">${money(x.balance)}</b>`,esc(x.mode),x.balance>0?`<button class="secondary sm" onclick="addCustomerSalePayment('${x.id}')">Receive</button>`:'<span class="pill">Paid</span>']));
  const map={};sales.forEach(x=>{const k=x.customer.toLowerCase();if(!map[k])map[k]={name:x.customer,mobile:x.mobile,total:0,paid:0,balance:0,count:0};map[k].total+=x.total;map[k].paid+=x.paid;map[k].balance+=x.balance;map[k].count++;});document.getElementById('customerLedgerTable').innerHTML=table(['Customer','Mobile','Bills','Total Sales','Received','Outstanding'],Object.values(map).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>[esc(x.name),esc(x.mobile||'—'),x.count,money(x.total),money(x.paid),`<b>${money(x.balance)}</b>`]));
+  if(document.getElementById('customerAccountsTable'))renderCustomerAccounts();
+}
+
+
+// Regular customer account management (kept separate from daily cash / walk-in sales).
+function showCustomerSalesTab(tab){
+  const cash=tab!=='accounts';
+  document.getElementById('customerCashSalesPanel').classList.toggle('active',cash);
+  document.getElementById('customerAccountsPanel').classList.toggle('active',!cash);
+  document.getElementById('customerCashTab').classList.toggle('active',cash);
+  document.getElementById('customerAccountTab').classList.toggle('active',!cash);
+  if(!cash) renderCustomerAccounts();
+}
+function resetCustomerAccountForm(){
+  const form=document.getElementById('customerAccountForm'); if(form)form.reset();
+  document.getElementById('caId').value='';
+  document.getElementById('caStartDate').value=today();
+  document.getElementById('caDailyQty').value='1';
+  document.getElementById('caOpeningBalance').value='0';
+  document.getElementById('caActive').value='yes';
+  document.getElementById('customerAccountFormTitle').textContent='＋ Add Regular Customer Account';
+}
+function saveCustomerAccount(event){
+  event?.preventDefault();
+  const idv=document.getElementById('caId').value;
+  const name=document.getElementById('caName').value.trim();
+  const dailyQty=+document.getElementById('caDailyQty').value;
+  const rate=+document.getElementById('caRate').value;
+  const startDate=document.getElementById('caStartDate').value;
+  const openingBalance=+document.getElementById('caOpeningBalance').value||0;
+  if(!name)return alert('Customer name is required.');
+  if(!(dailyQty>0)||!Number.isFinite(dailyQty))return alert('Daily milk quantity must be greater than zero.');
+  if(!(rate>0)||!Number.isFinite(rate))return alert('Milk rate must be greater than zero.');
+  if(!startDate)return alert('Account start date is required.');
+  const previous=db.customerAccounts.find(x=>x.id===idv);
+  const account={id:idv||id(),name,mobile:document.getElementById('caMobile').value.trim(),milkType:document.getElementById('caMilkType').value,dailyQty:+dailyQty.toFixed(3),rate:+rate.toFixed(2),startDate,openingBalance:+openingBalance.toFixed(2),active:document.getElementById('caActive').value==='yes',notes:document.getElementById('caNotes').value.trim(),createdAt:previous?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+  const ix=db.customerAccounts.findIndex(x=>x.id===idv);
+  if(ix>=0)db.customerAccounts[ix]=account;else db.customerAccounts.push(account);
+  persist();resetCustomerAccountForm();renderCustomerAccounts();notify('Regular customer account saved.');
+}
+function editCustomerAccount(accountId){
+  const a=db.customerAccounts.find(x=>x.id===accountId);if(!a)return;
+  document.getElementById('caId').value=a.id;document.getElementById('caName').value=a.name||'';document.getElementById('caMobile').value=a.mobile||'';document.getElementById('caMilkType').value=a.milkType||'Cow Milk';document.getElementById('caDailyQty').value=a.dailyQty??1;document.getElementById('caRate').value=a.rate??0;document.getElementById('caStartDate').value=a.startDate||today();document.getElementById('caOpeningBalance').value=a.openingBalance||0;document.getElementById('caActive').value=a.active===false?'no':'yes';document.getElementById('caNotes').value=a.notes||'';
+  document.getElementById('customerAccountFormTitle').textContent='✎ Edit Regular Customer Account';document.getElementById('caName').focus();
+}
+function toggleCustomerAccount(accountId){const a=db.customerAccounts.find(x=>x.id===accountId);if(!a)return;a.active=a.active===false?true:false;a.updatedAt=new Date().toISOString();persist();renderCustomerAccounts();notify(a.active?'Customer account activated.':'Customer account paused.');}
+function customerAccountBalance(accountId,throughDate=today()){
+  const a=db.customerAccounts.find(x=>x.id===accountId);if(!a)return 0;
+  const charges=(db.customerAccountEntries||[]).filter(x=>x.accountId===accountId&&x.date<=throughDate).reduce((sum,x)=>sum+(+x.total||0),0);
+  const payments=(db.customerAccountPayments||[]).filter(x=>x.accountId===accountId&&x.date<=throughDate).reduce((sum,x)=>sum+(+x.amount||0),0);
+  return +((+a.openingBalance||0)+charges-payments).toFixed(2);
+}
+function customerCycleRange(month,startDay){
+  const [y,m]=month.split('-').map(Number),last=new Date(y,m,0).getDate();
+  const start=Number(startDay),end=start===1?10:start===11?20:last;
+  return {start:`${month}-${String(start).padStart(2,'0')}`,end:`${month}-${String(end).padStart(2,'0')}`,startDay:start,endDay:end};
+}
+function generateCustomerCycleBills(){
+  const month=document.getElementById('customerCycleMonth').value||today().slice(0,7);
+  const startDay=Number(document.getElementById('customerCycleStart').value||1);
+  const {start,end,endDay}=customerCycleRange(month,startDay);
+  const through=end<today()?end:today();
+  if(start>today()){notify('भविष्य के cycle की daily delivery अभी generate नहीं होगी।','error');return;}
+  if(!confirm(`Cycle ${start} से ${through} तक सभी Active regular accounts के लिए तय daily quantity की entry बनेगी। जिन दिनों ग्राहक ने दूध नहीं लिया, उनकी entry Ledger से Remove कर सकते हैं। जारी रखें?`))return;
+  let added=0,bills=0;
+  db.customerAccounts.filter(a=>a.active!==false).forEach(a=>{
+    const first=start>a.startDate?start:a.startDate||start;
+    if(first<=through){
+      for(let d=new Date(first+'T00:00:00');d<=new Date(through+'T00:00:00');d.setDate(d.getDate()+1)){
+        const date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        const exists=db.customerAccountEntries.some(x=>x.accountId===a.id&&x.date===date);
+        if(!exists){const qty=+a.dailyQty||0,rate=+a.rate||0;db.customerAccountEntries.push({id:id(),accountId:a.id,date,qty,rate,total:+(qty*rate).toFixed(2),milkType:a.milkType||'Cow Milk',source:'fixed-daily',createdAt:new Date().toISOString()});added++;}
+      }
+    }
+    const accountHasCycle=db.customerAccountEntries.some(x=>x.accountId===a.id&&x.date>=start&&x.date<=end);
+    const opening=customerAccountBalance(a.id,shiftDate(start,-1));
+    if(accountHasCycle||opening>0){
+      const key=`${a.id}_${month}_${startDay}`;
+      if(!db.customerAccountBills.some(b=>b.key===key)){db.customerAccountBills.push({id:id(),key,accountId:a.id,month,startDay,endDay,invoiceNo:`CA-${month.replace('-','')}-${startDay}-${String(db.customerAccountBills.length+1).padStart(4,'0')}`,createdAt:new Date().toISOString()});bills++;}
+    }
+  });
+  persist();renderCustomerAccounts();
+  const msg=`Cycle ${startDay}–${endDay}: ${added} नई daily milk entries और ${bills} नए bill record बने। Duplicate entries नहीं जोड़ी गईं।`;
+  document.getElementById('customerCycleMessage').textContent=msg;notify(msg);
+}
+function shiftDate(date,days){const d=new Date(date+'T00:00:00');d.setDate(d.getDate()+days);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function customerCycleBillData(account,month,startDay){
+  const {start,end,endDay}=customerCycleRange(month,startDay);
+  const entries=db.customerAccountEntries.filter(x=>x.accountId===account.id);
+  const priorCharges=entries.filter(x=>x.date<start).reduce((s,x)=>s+(+x.total||0),0);
+  const priorPayments=db.customerAccountPayments.filter(x=>x.accountId===account.id&&x.date<start).reduce((s,x)=>s+(+x.amount||0),0);
+  const cycleEntries=entries.filter(x=>x.date>=start&&x.date<=end);
+  const cycleAmount=cycleEntries.reduce((s,x)=>s+(+x.total||0),0);
+  const opening=+((+account.openingBalance||0)+priorCharges-priorPayments).toFixed(2);
+  const billed=+(opening+cycleAmount).toFixed(2);
+  const laterPayments=db.customerAccountPayments.filter(x=>x.accountId===account.id&&x.date>=start&&x.date<=today()).reduce((s,x)=>s+(+x.amount||0),0);
+  const pending=+(billed-laterPayments).toFixed(2);
+  const bill=db.customerAccountBills.find(x=>x.accountId===account.id&&x.month===month&&x.startDay===Number(startDay));
+  return {start,end,endDay,entries:cycleEntries,qty:cycleEntries.reduce((s,x)=>s+(+x.qty||0),0),cycleAmount,opening,billed,paid:Math.min(Math.max(billed,0),laterPayments),pending,invoiceNo:bill?.invoiceNo||'Not generated'};
+}
+function openCustomerAccountPayment(accountId){
+  const a=db.customerAccounts.find(x=>x.id===accountId);if(!a)return;
+  const due=customerAccountBalance(accountId);
+  if(due<=0){notify('इस customer account में अभी कोई बकाया नहीं है।','error');return;}
+  document.getElementById('caPayAccountId').value=accountId;document.getElementById('caPayDate').value=today();document.getElementById('caPayAmount').value=due.toFixed(2);document.getElementById('caPayAmount').max=due.toFixed(2);document.getElementById('caPayMode').value='Cash';document.getElementById('caPayRef').value='';document.getElementById('caPayNote').value='';document.getElementById('caPayBalanceHint').textContent=`${a.name} · Current outstanding: ${money(due)} · Payment will be adjusted against pending dues.`;
+  openModal('customerAccountPaymentModal');setTimeout(()=>document.getElementById('caPayAmount').focus(),40);
+}
+function saveCustomerAccountPayment(event){
+  event?.preventDefault();const accountId=document.getElementById('caPayAccountId').value;const date=document.getElementById('caPayDate').value;const amount=+document.getElementById('caPayAmount').value;const due=customerAccountBalance(accountId);
+  if(!accountId||!date)return alert('Customer account and payment date are required.');
+  if(!(amount>0)||!Number.isFinite(amount))return alert('Enter a valid payment amount.');
+  if(amount>due+0.001)return alert(`Payment cannot exceed the current outstanding ${money(due)}.`);
+  db.customerAccountPayments.push({id:id(),accountId,date,amount:+amount.toFixed(2),mode:document.getElementById('caPayMode').value,reference:document.getElementById('caPayRef').value.trim(),note:document.getElementById('caPayNote').value.trim(),createdAt:new Date().toISOString()});
+  persist();closeModal('customerAccountPaymentModal');renderCustomerAccounts();notify(`Payment ${money(amount)} received. Customer balance automatically adjusted.`);
+}
+function selectCustomerAccountLedger(accountId){document.getElementById('customerAccountLedgerSelect').value=accountId;renderCustomerAccountLedger();}
+function renderCustomerAccounts(){
+  if(!document.getElementById('customerAccountsTable'))return;
+  const accounts=db.customerAccounts||[],entries=db.customerAccountEntries||[],payments=db.customerAccountPayments||[];
+  if(!document.getElementById('customerCycleMonth').value)document.getElementById('customerCycleMonth').value=today().slice(0,7);
+  const cycleSelect=document.getElementById('customerCycleStart');
+  if(!cycleSelect.dataset.defaulted){const day=Number(today().slice(8,10));cycleSelect.value=day<=10?'1':day<=20?'11':'21';cycleSelect.dataset.defaulted='1';}
+  const totalDue=accounts.reduce((s,a)=>s+Math.max(0,customerAccountBalance(a.id)),0);
+  const cycleMonth=document.getElementById('customerCycleMonth').value,startDay=Number(document.getElementById('customerCycleStart').value||1);
+  const cycleTotal=accounts.reduce((s,a)=>s+customerCycleBillData(a,cycleMonth,startDay).cycleAmount,0);
+  document.getElementById('customerAccountSummary').innerHTML=[['Regular Accounts',accounts.length],['Active Accounts',accounts.filter(a=>a.active!==false).length],['Current 10-Day Milk Charge',money(cycleTotal)],['Total Pending Balance',money(totalDue)]].map(([k,v])=>`<div class="card"><div class="metriclabel">${k}</div><div class="metric">${v}</div></div>`).join('');
+  document.getElementById('customerAccountsTable').innerHTML=table(['Customer','Mobile','Milk','Daily Qty','Rate/L','Start Date','Status','Current Due','Actions'],accounts.map(a=>{const due=customerAccountBalance(a.id);return [esc(a.name),esc(a.mobile||'—'),esc(a.milkType||'Cow Milk'),(+a.dailyQty||0).toFixed(3),money(a.rate),fmtDate(a.startDate),a.active===false?'<span class="pill">Inactive</span>':'<span class="pill">Active</span>',`<b class="${due>0?'customer-ledger-positive':'customer-ledger-clear'}">${money(due)}</b>`,`<div class="customer-account-actions"><button class="ghost sm" onclick="editCustomerAccount('${a.id}')">Edit</button><button class="ghost sm" onclick="selectCustomerAccountLedger('${a.id}')">Ledger</button>${due>0?`<button class="secondary sm" onclick="openCustomerAccountPayment('${a.id}')">Receive</button>`:''}<button class="ghost sm" onclick="toggleCustomerAccount('${a.id}')">${a.active===false?'Activate':'Pause'}</button></div>`];}));
+  const bills=db.customerAccountBills.filter(b=>b.month===cycleMonth&&b.startDay===startDay);
+  const billRows=bills.map(b=>{const a=accounts.find(x=>x.id===b.accountId);if(!a)return null;const d=customerCycleBillData(a,cycleMonth,startDay);const current=customerAccountBalance(a.id);return [esc(a.name),esc(b.invoiceNo),`${fmtDate(d.start)} – ${fmtDate(d.end)}`,d.entries.length,d.qty.toFixed(3),money(d.cycleAmount),money(d.opening),money(d.billed),money(d.paid),`<b class="${current>0?'customer-ledger-positive':'customer-ledger-clear'}">${money(current)}</b>`,`<div class="customer-account-actions"><button class="ghost sm" onclick="printCustomerAccountBill('${a.id}','${cycleMonth}',${startDay})">Print Bill</button>${current>0?`<button class="secondary sm" onclick="openCustomerAccountPayment('${a.id}')">Receive Payment</button>`:''}<button class="ghost sm" onclick="selectCustomerAccountLedger('${a.id}')">Ledger</button></div>`];}).filter(Boolean);
+  document.getElementById('customerAccountBillsTable').innerHTML=table(['Customer','Bill No.','Cycle Period','Days','Qty (L)','Current Cycle','Previous Due','Bill Total','Paid / Adjusted','Current Due','Actions'],billRows);
+  const sel=document.getElementById('customerAccountLedgerSelect'),old=sel.value;
+  sel.innerHTML='<option value="">Select customer account</option>'+accounts.map(a=>`<option value="${a.id}">${esc(a.name)} — ${esc(a.mobile||'')}</option>`).join('');
+  if(accounts.some(a=>a.id===old))sel.value=old;else if(accounts.length)sel.value=accounts[0].id;
+  renderCustomerAccountLedger();
+}
+function renderCustomerAccountLedger(){
+  const idv=document.getElementById('customerAccountLedgerSelect')?.value;const target=document.getElementById('customerAccountLedgerTable');if(!target)return;
+  const a=db.customerAccounts.find(x=>x.id===idv);if(!a){target.innerHTML='<div class="empty">Select a regular customer account to view its ledger.</div>';return;}
+  const events=[];
+  if(+a.openingBalance)events.push({date:a.startDate||today(),kind:'Opening Balance',debit:Math.max(0,+a.openingBalance),credit:Math.max(0,-(+a.openingBalance)),detail:'Opening balance / credit carried into account'});
+  db.customerAccountEntries.filter(x=>x.accountId===idv).forEach(x=>events.push({id:x.id,date:x.date,kind:'Milk Delivery',debit:+x.total||0,credit:0,detail:`${(+x.qty||0).toFixed(3)} L × ${money(x.rate)} · ${x.milkType||''}`}));
+  db.customerAccountPayments.filter(x=>x.accountId===idv).forEach(x=>events.push({date:x.date,kind:'Payment Received',debit:0,credit:+x.amount||0,detail:`${x.mode||'Cash'} ${x.reference?`· Ref ${esc(x.reference)}`:''} ${x.note?`· ${esc(x.note)}`:''}`}));
+  const priority={'Opening Balance':0,'Milk Delivery':1,'Payment Received':2};events.sort((x,y)=>x.date.localeCompare(y.date)||((priority[x.kind]??9)-(priority[y.kind]??9)));let balance=0;
+  const rows=events.map(x=>{balance=+(balance+x.debit-x.credit).toFixed(2);return [fmtDate(x.date),x.kind,x.detail,money(x.debit),money(x.credit),`<b class="${balance>0?'customer-ledger-positive':'customer-ledger-clear'}">${money(balance)}</b>`,x.kind==='Milk Delivery'?`<button class="danger sm" onclick="deleteCustomerAccountEntry('${x.id}')">Remove</button>`:''];});
+  target.innerHTML=`<div class="hint">${esc(a.name)} · Current balance: <b>${money(customerAccountBalance(idv))}</b></div>`+table(['Date','Entry','Details','Debit','Credit','Running Balance','Action'],rows.slice().reverse());
+}
+function deleteCustomerAccountEntry(entryId){
+  const entry=db.customerAccountEntries.find(x=>x.id===entryId);if(!entry)return;
+  if(!confirm(`Remove ${entry.date} milk delivery (${(+entry.qty||0).toFixed(3)} L) from this customer bill?`))return;
+  db.customerAccountEntries=db.customerAccountEntries.filter(x=>x.id!==entryId);
+  persist();renderCustomerAccounts();notify('Daily customer delivery removed and pending balance recalculated.');
+}
+function printCustomerAccountBill(accountId,month,startDay){
+  const a=db.customerAccounts.find(x=>x.id===accountId);if(!a)return;const d=customerCycleBillData(a,month,startDay);const outstanding=customerAccountBalance(accountId);const w=window.open('','_blank');if(!w)return alert('Please allow pop-ups to print this bill.');
+  w.document.write(`<html><head><title>Customer Bill ${esc(a.name)}</title><style>body{font:14px Arial;padding:26px;color:#14231c}h2{color:#087f5b}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #bbb;padding:9px;text-align:left}.total{font-weight:bold;background:#effaf3}</style></head><body><h2>${esc(db.settings.dairyName||'Sitaram Dairy')} — Customer Milk Bill</h2><p><b>Customer:</b> ${esc(a.name)} &nbsp; <b>Mobile:</b> ${esc(a.mobile||'—')}</p><p><b>Invoice:</b> ${esc(d.invoiceNo)} &nbsp; <b>Period:</b> ${fmtDate(d.start)} to ${fmtDate(d.end)}</p><table><tr><th>Description</th><th>Quantity</th><th>Rate</th><th>Amount</th></tr><tr><td>${esc(a.milkType||'Milk')} (${d.entries.length} delivery days)</td><td>${d.qty.toFixed(3)} L</td><td>${money(a.rate)}/L</td><td>${money(d.cycleAmount)}</td></tr><tr><td colspan="3">Previous Balance</td><td>${money(d.opening)}</td></tr><tr class="total"><td colspan="3">Total Bill Due</td><td>${money(d.billed)}</td></tr><tr><td colspan="3">Received / Adjusted after cycle start</td><td>${money(d.paid)}</td></tr><tr class="total"><td colspan="3">Current Account Balance</td><td>${money(outstanding)}</td></tr></table><p>Generated on ${new Date().toLocaleString('en-IN')}</p></body></html>`);w.document.close();w.focus();w.print();
 }
 
 function renderDashboard() {
@@ -2399,11 +2797,12 @@ function profitReportData(){
   const issues=db.issues.filter(x=>inRange(x.date));
   const advances=(db.advances||[]).filter(x=>inRange(x.date));
   const sales=(db.customerSales||[]).filter(x=>inRange(x.date));
+  const accountMilkEntries=(db.customerAccountEntries||[]).filter(x=>inRange(x.date));
   const milkSales=sales.filter(x=>/milk/i.test(`${x.type||''} ${x.productName||''}`));
   const productSales=sales.filter(x=>!milkSales.includes(x));
   const milkLitres=milk.reduce((a,x)=>a+(+x.weight||0),0);
   const milkPurchase=milk.reduce((a,x)=>a+(+x.amount||0),0);
-  const milkSaleAmount=milkSales.reduce((a,x)=>a+(+x.total||0),0);
+  const milkSaleAmount=milkSales.reduce((a,x)=>a+(+x.total||0),0)+accountMilkEntries.reduce((a,x)=>a+(+x.total||0),0);
   const productSaleAmount=productSales.reduce((a,x)=>a+(+x.total||0),0);
   const productDeduction=issues.reduce((a,x)=>a+(+x.total||0),0);
   const advanceTotal=advances.reduce((a,x)=>a+(+x.amount||0),0);
@@ -2429,7 +2828,7 @@ function profitReportData(){
   const totalSales=milkSaleAmount+productSaleAmount+productDeduction+manualIncome;
   const grossResult=totalSales-milkPurchase;
   const netResult=grossResult-operatingExpenses-productCost;
-  return {from,to,milkLitres,milkPurchase,milkSaleAmount,productSaleAmount,productDeduction,manualIncome,manualExpense,advanceTotal,farmerGross,farmerNet,paidByCycles,farmerCashPaid,farmerOutstanding,totalSales,grossResult,operatingExpenses,productCost,uncostedIssueQty,uncostedSaleQty,netResult,expenseCount:expenses.length+manualEntries.filter(x=>x.kind==='expense').length,milkCount:milk.length,salesCount:sales.length,issuesCount:issues.length,cyclePayments};
+  return {from,to,milkLitres,milkPurchase,milkSaleAmount,accountMilkEntries:accountMilkEntries.length,productSaleAmount,productDeduction,manualIncome,manualExpense,advanceTotal,farmerGross,farmerNet,paidByCycles,farmerCashPaid,farmerOutstanding,totalSales,grossResult,operatingExpenses,productCost,uncostedIssueQty,uncostedSaleQty,netResult,expenseCount:expenses.length+manualEntries.filter(x=>x.kind==='expense').length,milkCount:milk.length,salesCount:sales.length+accountMilkEntries.length,issuesCount:issues.length,cyclePayments};
 }
 function renderProfitReport(){
   const d=profitReportData(),cards=document.getElementById('profitReportCards'),details=document.getElementById('profitReportDetails');
@@ -2438,7 +2837,7 @@ function renderProfitReport(){
   const hero=document.getElementById('profitHeroValue');if(hero)hero.textContent=fmt(d.netResult);
   const hn=document.getElementById('profitHeroNote');if(hn)hn.textContent=`${d.from} to ${d.to} · ${d.netResult>=0?'Business is in profit':'Business is in loss'} · ${d.milkLitres.toFixed(2)} litres collected`;
   const quality=document.getElementById('profitDataQuality');if(quality){const missing=d.uncostedIssueQty+d.uncostedSaleQty;quality.innerHTML=missing>0?`⚠️ <b>Cost data incomplete:</b> ${missing.toFixed(2)} product units have no recorded purchase cost. Add product cost prices; otherwise estimated net profit may appear higher than actual. Existing old transactions use the current product cost as a fallback.`:'✅ Product cost coverage: all product issue/sale quantities in this period have a cost rate recorded (where applicable).';}
-  const data=[['Milk Collection',d.milkLitres.toFixed(2)+' L'],['Milk Purchase / Farmer Gross',fmt(d.milkPurchase)],['Milk Sales',fmt(d.milkSaleAmount)],['Product Sales to Customers',fmt(d.productSaleAmount)],['Other Manual Income',fmt(d.manualIncome)],['Farmer Product Deductions',fmt(d.productDeduction)],['Total Revenue / Sales',fmt(d.totalSales)],['Farmer Net Payable',fmt(d.farmerNet)],['Farmer Payments Recorded',fmt(d.farmerCashPaid)],['Farmer Outstanding',fmt(d.farmerOutstanding)],['Gross Profit / Loss',fmt(d.grossResult)],['Product Cost (entered cost rates)',fmt(d.productCost)],['Operating Expenses (incl. manual)',fmt(d.operatingExpenses)],['Other Manual Expense',fmt(d.manualExpense)],['NET PROFIT / LOSS',fmt(d.netResult)]];
+  const data=[['Milk Collection',d.milkLitres.toFixed(2)+' L'],['Milk Purchase / Farmer Gross',fmt(d.milkPurchase)],['Milk Sales (incl. Regular Accounts)',fmt(d.milkSaleAmount)],['Product Sales to Customers',fmt(d.productSaleAmount)],['Other Manual Income',fmt(d.manualIncome)],['Farmer Product Deductions',fmt(d.productDeduction)],['Total Revenue / Sales',fmt(d.totalSales)],['Farmer Net Payable',fmt(d.farmerNet)],['Farmer Payments Recorded',fmt(d.farmerCashPaid)],['Farmer Outstanding',fmt(d.farmerOutstanding)],['Gross Profit / Loss',fmt(d.grossResult)],['Product Cost (entered cost rates)',fmt(d.productCost)],['Operating Expenses (incl. manual)',fmt(d.operatingExpenses)],['Other Manual Expense',fmt(d.manualExpense)],['NET PROFIT / LOSS',fmt(d.netResult)]];
   cards.innerHTML=data.map(([a,b],i)=>`<div class="card"><div class="metriclabel">${a}</div><div class="metric" style="font-size:20px;${i===12?(d.netResult>=0?'color:var(--brand)':'color:var(--danger)'):''}">${b}</div></div>`).join('');
   const bars=[['Revenue',d.totalSales],['Milk Purchase',d.milkPurchase],['Product Cost',d.productCost],['Other Expenses',d.operatingExpenses],['Net Result',Math.abs(d.netResult)]];const max=Math.max(1,...bars.map(x=>Math.abs(x[1])));
   const bc=document.getElementById('profitBars');if(bc)bc.innerHTML=bars.map(([n,v],i)=>`<div class="profit-bar-row"><span>${n}</span><div class="profit-bar-track"><i class="profit-bar-fill" style="--bar:${Math.max(3,Math.abs(v)/max*100)}%;animation-delay:${i*90}ms"></i></div><b>${fmt(v)}</b></div>`).join('');
@@ -2465,10 +2864,10 @@ function renderManualBusinessEntries(){const el=document.getElementById('manualB
 
 function exportProfitReportCSV(){
   const d=profitReportData();if(d.error)return alert(d.error);
-  const rows=[['Metric','Value'],['From',d.from],['To',d.to],['Total Milk Collection (L)',d.milkLitres.toFixed(2)],['Milk Purchase',d.milkPurchase],['Milk Sale',d.milkSaleAmount],['Product Sale',d.productSaleAmount],['Manual Other Income',d.manualIncome],['Farmer Product Deductions',d.productDeduction],['Advances',d.advanceTotal],['Farmer Net Payable',d.farmerNet],['Cycle Payments Paid',d.paidByCycles],['Farmer Balance',d.farmerOutstanding],['Total Sales + Deductions',d.totalSales],['Gross Profit/Loss',d.grossResult],['Product Cost',d.productCost],['Operating Expenses',d.operatingExpenses],['Manual Other Expense',d.manualExpense],['NET Profit/Loss',d.netResult]];
+  const rows=[['Metric','Value'],['From',d.from],['To',d.to],['Total Milk Collection (L)',d.milkLitres.toFixed(2)],['Milk Purchase',d.milkPurchase],['Milk Sale (incl. Regular Customer Accounts)',d.milkSaleAmount],['Regular Account Delivery Entries',d.accountMilkEntries],['Product Sale',d.productSaleAmount],['Manual Other Income',d.manualIncome],['Farmer Product Deductions',d.productDeduction],['Advances',d.advanceTotal],['Farmer Net Payable',d.farmerNet],['Cycle Payments Paid',d.paidByCycles],['Farmer Balance',d.farmerOutstanding],['Total Sales + Deductions',d.totalSales],['Gross Profit/Loss',d.grossResult],['Product Cost',d.productCost],['Operating Expenses',d.operatingExpenses],['Manual Other Expense',d.manualExpense],['NET Profit/Loss',d.netResult]];
   saveTextExport('dairy-profit-loss-report.csv',rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'csv');
 }
-function printProfitReport(){const d=profitReportData();if(d.error)return alert(d.error);const w=window.open('','_blank');if(!w)return alert('Please allow pop-ups to print this report.');w.document.write(`<html><head><title>Dairy Profit Loss Report</title><style>body{font:14px Arial;padding:24px}h2{color:#075331}table{border-collapse:collapse;width:100%;margin-top:18px}td,th{border:1px solid #bbb;padding:8px;text-align:left}</style></head><body><h2>${esc(db.settings.dairyName||'Sitaram Dairy')} – Profit / Loss Report</h2><p>Period: ${d.from} to ${d.to}</p><table>${[['Total Milk Collection',d.milkLitres.toFixed(2)+' L'],['Milk Purchase / Farmer Gross',money(d.milkPurchase)],['Milk Sale',money(d.milkSaleAmount)],['Product Sale',money(d.productSaleAmount)],['Manual Other Income',money(d.manualIncome)],['Farmer Product Deductions',money(d.productDeduction)],['Farmer Net Payable',money(d.farmerNet)],['Cycle Payments Paid',money(d.paidByCycles)],['Farmer Balance',money(d.farmerOutstanding)],['Gross Profit / Loss',money(d.grossResult)],['Product Cost',money(d.productCost)],['Operating Expenses',money(d.operatingExpenses)],['Manual Other Expense',money(d.manualExpense)],['NET PROFIT / LOSS',money(d.netResult)]].map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table><p><small>Gross estimate excludes unrecorded product purchase cost and operating expenses.</small></p></body></html>`);w.document.close();w.print();}
+function printProfitReport(){const d=profitReportData();if(d.error)return alert(d.error);const w=window.open('','_blank');if(!w)return alert('Please allow pop-ups to print this report.');w.document.write(`<html><head><title>Dairy Profit Loss Report</title><style>body{font:14px Arial;padding:24px}h2{color:#075331}table{border-collapse:collapse;width:100%;margin-top:18px}td,th{border:1px solid #bbb;padding:8px;text-align:left}</style></head><body><h2>${esc(db.settings.dairyName||'Sitaram Dairy')} – Profit / Loss Report</h2><p>Period: ${d.from} to ${d.to}</p><table>${[['Total Milk Collection',d.milkLitres.toFixed(2)+' L'],['Milk Purchase / Farmer Gross',money(d.milkPurchase)],['Milk Sale (incl. Regular Customer Accounts)',money(d.milkSaleAmount)],['Regular Account Delivery Entries',d.accountMilkEntries],['Product Sale',money(d.productSaleAmount)],['Manual Other Income',money(d.manualIncome)],['Farmer Product Deductions',money(d.productDeduction)],['Farmer Net Payable',money(d.farmerNet)],['Cycle Payments Paid',money(d.paidByCycles)],['Farmer Balance',money(d.farmerOutstanding)],['Gross Profit / Loss',money(d.grossResult)],['Product Cost',money(d.productCost)],['Operating Expenses',money(d.operatingExpenses)],['Manual Other Expense',money(d.manualExpense)],['NET PROFIT / LOSS',money(d.netResult)]].map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table><p><small>Gross estimate excludes unrecorded product purchase cost and operating expenses.</small></p></body></html>`);w.document.close();w.print();}
 
 function renderProducts() {
   document.getElementById('productsTable').innerHTML = `<div class="product-showcase">${db.products.map(p=>`<article class="product-tile"><div class="product-art"><img src="${esc(p.image||'assets/product-feed.jpg')}" alt="${esc(p.name)}"></div><div class="product-tile-info"><b>${esc(p.name)}</b><small>${esc(p.unit)} · Stock ${p.stock}</small><div class="product-prices"><span>Sell <b>${money(p.rate)}</b></span><span>Cost <b>${money(p.costPrice||0)}</b></span></div><div class="muted">Unit margin: ${money((+p.rate||0)-(+p.costPrice||0))}</div><div class="row"><button class="ghost sm" onclick="editProduct('${p.id}')">Edit</button><button class="danger sm" onclick="deleteProduct('${p.id}')">Delete</button></div></div></article>`).join('')}</div>`;
@@ -2586,6 +2985,7 @@ function renderAll() {
   if(document.getElementById('profitFrom')) { if(!document.getElementById('profitFrom').value) setProfitPeriod(); else renderProfitReport(); }
   renderProducts();
   renderCustomerSales();
+  if (document.getElementById('customerAccountsTable')) renderCustomerAccounts();
   renderAccounts();
   renderReports();
   document.getElementById('rateMode').value = db.settings.rateMode || 'combined';
@@ -2638,7 +3038,7 @@ function restoreBackup() {
     try {
       const x = JSON.parse(r.result);
       if (!x || typeof x !== 'object' || !Array.isArray(x.farmers) || !Array.isArray(x.milk)) throw Error();
-      for (const key of ['products','issues','customerSales','payments','advances','rates']) {
+      for (const key of ['products','issues','customerSales','customerAccounts','customerAccountEntries','customerAccountPayments','customerAccountBills','payments','advances','rates']) {
         if (x[key] !== undefined && !Array.isArray(x[key])) throw Error();
       }
       if (!confirm('This will replace all current records. Continue?')) return;
@@ -2944,30 +3344,46 @@ if(window.dairyDesktop?.onUpdateStatus){
     if(!info)return;
     const state=info.state||'info';
     setAppUpdateStatus(info.message||'Update status changed.',state);
-    if(state==='downloaded') notify('नया Update तैयार है। Restart & Install दबाएँ।');
-    if(state==='available') notify('नया App Update उपलब्ध है।');
+    if(info.version) rememberLatestAppVersion(info.version);
+    if(state==='downloaded') notify(`Version ${info.version || ''} का Update तैयार है। Restart & Install दबाएँ।`);
+    if(state==='available') notify(`नया App Update ${info.version || ''} उपलब्ध है।`);
+    if(state==='not-available') notify('आपका ऐप पहले से Latest Version पर है।');
+    if(state==='error') notify(info.message || 'Update में समस्या हुई।', 'error');
   });
 }
 
 // Entry-page refresh controls and fast keyboard navigation.
 function refreshEntryPage(button){
-  const active=document.querySelector('.section.active');
-  if(!active)return;
+  const active=document.querySelector('.section.active');if(!active)return;
   const page=active.id;
-  const renderers={milk:()=>{renderMilk();},farmers:()=>renderFarmers(),payments:()=>renderPayments(),products:()=>renderProducts(),customerSales:()=>renderCustomerSales(),accounts:()=>renderAccounts(),dairyReport:()=>renderProfitReport(),reports:()=>renderReports()};
+  const renderers={dashboard:()=>renderDashboard(),milk:()=>renderMilk(),farmers:()=>renderFarmers(),payments:()=>renderPayments(),products:()=>renderProducts(),customerSales:()=>{renderCustomerSales();renderCustomerAccounts();},accounts:()=>renderAccounts(),dairyReport:()=>renderProfitReport(),reports:()=>renderReports(),rateCalc:()=>renderAll(),scanner:()=>renderAll(),settings:()=>renderAll(),about:()=>renderAppVersionInfo()};
+  const focused=document.activeElement && document.activeElement.matches?.('input,select,textarea')?document.activeElement:null;
   try{
-    if(renderers[page]) renderers[page](); else renderAll();
+    if(renderers[page])renderers[page]();else renderAll();
+    installEntryHelpers();
+    if(focused&&focused.isConnected&&focused.offsetParent!==null)setTimeout(()=>focused.focus({preventScroll:true}),0);
     if(button){const old=button.textContent;button.textContent='✓ Refreshed';setTimeout(()=>button.textContent=old,1100);}
     notify('इस पेज का डेटा Refresh हो गया।');
-  }catch(err){console.error('Page refresh failed:',err);notify('Refresh में समस्या हुई: '+err.message,'error');}
+  }catch(err){console.error('Page refresh failed:',err);try{renderAll();notify('Page को दोबारा render किया गया।','error');}catch(fatal){notify('Refresh में समस्या हुई: '+fatal.message,'error');}}
+}
+function refreshWholeApp(){
+  const active=document.querySelector('.section.active');const page=active?.id||'dashboard';
+  const focused=document.activeElement && document.activeElement.matches?.('input,select,textarea')?document.activeElement:null;
+  try{
+    renderAll();
+    // Keep the user on the same page and retain visible form cursor where possible.
+    document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===page));
+    document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
+    if(focused&&focused.isConnected&&focused.offsetParent!==null)setTimeout(()=>focused.focus({preventScroll:true}),0);
+    installEntryHelpers();notify('App का पूरा screen refresh हो गया। डेटा सुरक्षित रखा गया है।');
+  }catch(err){console.error('Full refresh failed:',err);notify('Refresh में समस्या: '+err.message,'error');}
 }
 function installEntryHelpers(){
-  const entryPages=new Set(['milk','farmers','payments','products','customerSales','accounts','dairyReport','reports','rateCalc','scanner']);
   document.querySelectorAll('.section').forEach(section=>{
-    if(!entryPages.has(section.id))return;
+    if(section.id==='receiptPrint')return;
     const toolbar=section.querySelector('.toolbar');
     if(!toolbar||toolbar.querySelector('.entry-refresh-btn'))return;
-    const btn=document.createElement('button');btn.type='button';btn.className='entry-refresh-btn';btn.textContent='↻ Refresh';btn.title='Refresh this page data';btn.addEventListener('click',()=>refreshEntryPage(btn));
+    const btn=document.createElement('button');btn.type='button';btn.className='entry-refresh-btn';btn.textContent='↻ Refresh';btn.title='Refresh this page without closing the app';btn.addEventListener('click',()=>refreshEntryPage(btn));
     toolbar.appendChild(btn);
   });
 }
@@ -2984,6 +3400,7 @@ document.addEventListener('keydown',event=>{
   if(next){event.preventDefault();next.focus();if(next.select&&next.tagName==='INPUT'&&next.type!=='date')next.select();}
 });
 installEntryHelpers();
+resetCustomerAccountForm();
 
 initStorage();
 
