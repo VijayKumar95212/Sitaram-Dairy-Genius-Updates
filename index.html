@@ -3450,5 +3450,53 @@ function exportFarmerMonthlyCSV(){
 }
 
 </script>
+
+<script>
+/* SDG-2.2.4-DUPLICATE-FAST-ENTRY-FOCUS-FIX */
+(function installSdgDuplicateQuickEntryFocusFix224() {
+  if (window.__sdgDuplicateQuickEntryFocusFix224) return;
+  window.__sdgDuplicateQuickEntryFocusFix224 = true;
+
+  const previousConfirm = window.confirm.bind(window);
+  let duplicateAcceptedForQuickSave = false;
+  window.confirm = function(message) {
+    const isDuplicateMilkWarning = /A milk entry for this farmer, date and session already exists/i.test(String(message ?? ''));
+    const accepted = previousConfirm(message);
+    if (isDuplicateMilkWarning) duplicateAcceptedForQuickSave = accepted === true;
+    return accepted;
+  };
+
+  const originalQuickSave = window.saveQuickMilk;
+  if (typeof originalQuickSave !== 'function') return;
+  window.saveQuickMilk = function() {
+    duplicateAcceptedForQuickSave = false;
+    const result = originalQuickSave.apply(this, arguments);
+    const shouldRestoreQuickEntryFocus = duplicateAcceptedForQuickSave;
+    duplicateAcceptedForQuickSave = false;
+
+    if (shouldRestoreQuickEntryFocus) {
+      const focusNextFarmerCode = () => {
+        try {
+          const codeInput = document.getElementById('qCode');
+          const autoPrint = document.getElementById('autoPrintSlip');
+          if (!codeInput || !codeInput.isConnected || codeInput.disabled || codeInput.offsetParent === null) return;
+          if (autoPrint && autoPrint.checked) return;
+          window.focus();
+          codeInput.focus({ preventScroll: true });
+          if (typeof codeInput.select === 'function') codeInput.select();
+        } catch (error) {
+          console.warn('Milk counter focus restore failed:', error);
+        }
+      };
+      // The native Windows confirmation dialog and the save/render cycle can both
+      // steal focus. Retry after the save has completed and the form is visible.
+      requestAnimationFrame(() => setTimeout(focusNextFarmerCode, 40));
+      setTimeout(focusNextFarmerCode, 180);
+      setTimeout(focusNextFarmerCode, 450);
+    }
+    return result;
+  };
+})();
+</script>
 </body>
 </html>

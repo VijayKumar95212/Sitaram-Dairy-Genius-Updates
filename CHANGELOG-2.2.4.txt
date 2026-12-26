@@ -1,0 +1,7 @@
+Sitaram Dairy Genius 2.2.4 â€” Duplicate Milk Entry Focus Fix
+
+- Specifically fixes the Milk Collection Fast Counter after the duplicate farmer/date/session confirmation is accepted.
+- After the additional entry is saved, focus is sent back to the Farmer Code input so the next entry can be typed immediately.
+- The duplicate warning still asks for confirmation; it does not silently create duplicates.
+- If Auto-print slip is enabled, focus is left to the print workflow.
+- No dairy records or database fields are changed by this patch.
