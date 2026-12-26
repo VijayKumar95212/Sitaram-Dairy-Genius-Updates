@@ -209,14 +209,33 @@ app.whenReady().then(() => {
         let err = ''; child.stderr.on('data', d => err += d.toString());
         child.on('error', reject); child.on('close', code => code === 0 ? resolve() : reject(new Error(err || `ZIP extract failed (${code})`)));
       });
-      const manifestPath = path.join(stage, 'manifest.json');
-      if (!fs.existsSync(manifestPath)) throw new Error('manifest.json नहीं मिला। यह Sitaram Update ZIP नहीं है।');
+      // Search a few archive levels so ZIPs with a wrapper folder also work.
+      const findManifestFiles = (directory, depth = 0) => {
+        if (depth > 4) return [];
+        const found = [];
+        for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+          const fullPath = path.join(directory, entry.name);
+          if (entry.isFile() && entry.name.toLowerCase() === 'manifest.json') found.push(fullPath);
+          else if (entry.isDirectory()) found.push(...findManifestFiles(fullPath, depth + 1));
+        }
+        return found;
+      };
+      const manifestFiles = findManifestFiles(stage);
+      if (manifestFiles.length === 0) {
+        const topItems = fs.readdirSync(stage).slice(0, 15).join(', ') || '(empty ZIP)';
+        throw new Error(`manifest.json नहीं मिला। ZIP में मिले items: ${topItems}. कृपया GitHub Release से Sitaram-Dairy-Genius-Update-X.Y.Z.zip चुनें; Source code ZIP या Setup EXE नहीं।`);
+      }
+      if (manifestFiles.length > 1) throw new Error('ZIP में एक से अधिक manifest.json मिले। सही Sitaram Update ZIP चुनें।');
+      const manifestPath = manifestFiles[0];
+      const packageRoot = path.dirname(manifestPath);
       const manifestText = fs.readFileSync(manifestPath, 'utf8').replace(/^\uFEFF/, '');
       const manifest = JSON.parse(manifestText);
       if (manifest.format !== 'sitaram-dairy-update' || manifest.formatVersion !== 1 || manifest.appId !== 'in.sitaramdairy.genius') throw new Error('यह Update ZIP इस ऐप के लिए मान्य नहीं है।');
       if (!/^\d+\.\d+\.\d+$/.test(String(manifest.version || ''))) throw new Error('Update ZIP में सही version नहीं है।');
       if (typeof manifest.installer !== 'string' || path.basename(manifest.installer) !== manifest.installer || !manifest.installer.toLowerCase().endsWith('.exe')) throw new Error('Installer filename मान्य नहीं है।');
-      const installerPath = path.join(stage, manifest.installer);
+      const packageRootResolved = path.resolve(packageRoot);
+      const installerPath = path.resolve(packageRootResolved, manifest.installer);
+      if (!installerPath.startsWith(packageRootResolved + path.sep)) throw new Error('Installer path ZIP सीमा से बाहर है।');
       if (!fs.existsSync(installerPath)) throw new Error('ZIP में Installer EXE नहीं मिली।');
       const actualHash = crypto.createHash('sha256').update(fs.readFileSync(installerPath)).digest('hex');
       if (!/^[a-f0-9]{64}$/i.test(String(manifest.sha256 || '')) || actualHash.toLowerCase() !== manifest.sha256.toLowerCase()) throw new Error('Installer की SHA-256 जाँच असफल। ZIP खराब या बदली हुई हो सकती है।');

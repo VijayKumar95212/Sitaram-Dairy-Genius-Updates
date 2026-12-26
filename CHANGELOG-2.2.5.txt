@@ -1,0 +1,7 @@
+Sitaram Dairy Genius 2.2.5 — Fast Counter Duplicate Entry Focus Fix
+
+- Replaces the native Windows duplicate-entry confirm dialog in Fast Counter with an in-app confirmation dialog.
+- On Save Another Entry, saves the additional entry once and returns focus to Farmer Code for the next entry.
+- On Cancel, keeps the unsaved values and restores the prior input focus.
+- Handles zero-rate confirmation in-app as well, avoiding a second native dialog in this path.
+- Does not alter existing milk records or database structure.

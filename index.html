@@ -3498,5 +3498,161 @@ function exportFarmerMonthlyCSV(){
   };
 })();
 </script>
+
+<script>
+/* SDG-2.2.5-NONBLOCKING-DUPLICATE-QUICK-ENTRY-FOCUS-FIX */
+(function installSdg225NonBlockingDuplicateFocusFix() {
+  if (window.__sdg225NonBlockingDuplicateFocusFix) return;
+  window.__sdg225NonBlockingDuplicateFocusFix = true;
+
+  // This is the original, unwrapped Fast Counter save routine captured by the
+  // 2.2.4 validation layer. Calling it directly avoids the native confirm()
+  // path that was stealing focus from the Electron renderer.
+  const coreQuickSave = (typeof _saveQuickMilk === 'function') ? _saveQuickMilk : null;
+  if (!coreQuickSave) {
+    console.error('SDG 2.2.5: original Fast Counter save routine was not found.');
+    return;
+  }
+
+  const style = document.createElement('style');
+  style.textContent = `
+    #sdg225DuplicateDialog{position:fixed;inset:0;z-index:200000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,20,15,.55)}
+    #sdg225DuplicateDialog.show{display:flex}
+    #sdg225DuplicateDialog .sdg225-box{width:min(460px,96vw);background:var(--panel,#fff);color:var(--text,#172b22);border:1px solid var(--line,#cbded2);border-radius:16px;padding:22px;box-shadow:0 24px 70px #0005}
+    #sdg225DuplicateDialog h3{margin:0 0 8px;font-size:18px}
+    #sdg225DuplicateDialog p{margin:0 0 18px;line-height:1.55}
+    #sdg225DuplicateDialog .sdg225-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+    #sdg225DuplicateDialog button{min-width:112px}
+    #sdg225DuplicateDialog button.sdg225-cancel{background:var(--soft,#e6f5e9);color:var(--soft-text,#087849);box-shadow:none}
+  `;
+  document.head.appendChild(style);
+
+  const overlay = document.createElement('div');
+  overlay.id = 'sdg225DuplicateDialog';
+  overlay.innerHTML = `
+    <div class="sdg225-box" role="dialog" aria-modal="true" aria-labelledby="sdg225Title">
+      <h3 id="sdg225Title">Duplicate Milk Entry</h3>
+      <p id="sdg225Message">इस किसान की इसी तारीख और शिफ्ट की एंट्री पहले से मौजूद है। क्या आप दूसरी एंट्री भी सेव करना चाहते हैं?</p>
+      <div class="sdg225-actions">
+        <button type="button" class="sdg225-cancel" id="sdg225Cancel">Cancel</button>
+        <button type="button" id="sdg225Accept">Save Another Entry</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+
+  let pendingSave = null;
+  let focusBeforeDialog = null;
+  const q = id => document.getElementById(id);
+
+  function focusFarmerCode() {
+    const input = q('qCode');
+    const autoPrint = q('autoPrintSlip');
+    if (!input || !input.isConnected || input.disabled || input.offsetParent === null) return;
+    if (autoPrint && autoPrint.checked) return;
+    try {
+      input.focus({ preventScroll: true });
+      if (typeof input.select === 'function') input.select();
+      // Verify focus rather than assuming the first focus() call succeeded.
+      if (document.activeElement !== input) {
+        input.removeAttribute('readonly');
+        input.focus();
+      }
+    } catch (e) { console.warn('SDG 2.2.5 focus attempt failed:', e); }
+  }
+
+  function scheduleNextEntryFocus() {
+    [0, 60, 160, 320, 600, 950].forEach(delay => setTimeout(() => {
+      requestAnimationFrame(focusFarmerCode);
+    }, delay));
+  }
+
+  function closeDialog() {
+    overlay.classList.remove('show');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  function showDialog(message, onAccept) {
+    pendingSave = onAccept;
+    focusBeforeDialog = document.activeElement;
+    q('sdg225Message').textContent = message;
+    overlay.classList.add('show');
+    overlay.setAttribute('aria-hidden', 'false');
+    setTimeout(() => q('sdg225Accept')?.focus(), 0);
+  }
+
+  function runCoreSave(acceptZeroRate) {
+    const before = Array.isArray(db.milk) ? db.milk.length : 0;
+    const nativeConfirm = window.confirm;
+    // The zero-rate question is also handled here, so this flow does not open
+    // a second native Windows dialog after the in-app duplicate dialog.
+    window.confirm = function(message) {
+      if (acceptZeroRate && /Rate is \₹?0\.00|Rate is ₹0\.00/i.test(String(message ?? ''))) return true;
+      return nativeConfirm.call(window, message);
+    };
+    try {
+      coreQuickSave();
+    } catch (error) {
+      console.error('SDG 2.2.5 Quick Milk save failed:', error);
+      if (typeof notify === 'function') notify('Milk Entry सेव नहीं हो पाई: ' + (error.message || error), 'error');
+      else alert('Milk Entry सेव नहीं हो पाई: ' + (error.message || error));
+    } finally {
+      window.confirm = nativeConfirm;
+    }
+    const after = Array.isArray(db.milk) ? db.milk.length : before;
+    if (after > before) scheduleNextEntryFocus();
+  }
+
+  function attemptQuickSave() {
+    const farmerId = q('qFarmer')?.value || '';
+    const selectedFarmer = typeof farmer === 'function' ? farmer(farmerId) : null;
+    const date = q('qDate')?.value || (typeof today === 'function' ? today() : '');
+    const session = q('qSession')?.value || '';
+    const weight = Number(q('qWeight')?.value || 0);
+    const fat = Number(q('qFat')?.value || 0);
+    const snf = Number(q('qSnf')?.value || 0);
+    const typedRate = Number(q('qRate')?.value || 0);
+    const rate = typedRate || (typeof rateFor === 'function' ? rateFor(fat, snf, selectedFarmer?.type || 'Both') : 0);
+
+    if (!selectedFarmer) { if (typeof notify === 'function') notify('पहले सही Farmer Code चुनें।', 'error'); q('qCode')?.focus(); return; }
+    if (!(weight > 0) || !Number.isFinite(weight)) { if (typeof notify === 'function') notify('Milk Weight शून्य से अधिक भरें।', 'error'); q('qWeight')?.focus(); return; }
+    if (!date) { if (typeof notify === 'function') notify('Milk Entry की तारीख चुनें।', 'error'); q('qDate')?.focus(); return; }
+    if (fat < 0 || fat > 15 || snf < 0 || snf > 15) { if (typeof notify === 'function') notify('Fat और SNF 0 से 15 के बीच भरें।', 'error'); q('qFat')?.focus(); return; }
+    if (rate < 0 || !Number.isFinite(rate)) { if (typeof notify === 'function') notify('Milk Rate सही भरें।', 'error'); q('qRate')?.focus(); return; }
+
+    const duplicate = (db.milk || []).find(row => row.date === date && row.session === session && row.farmerId === farmerId);
+    const proceed = () => {
+      if (rate <= 0) {
+        showDialog('इस एंट्री का Rate ₹0.00 है (Rate Chart में matching row नहीं मिली)। क्या फिर भी सेव करना है?', () => runCoreSave(true));
+      } else {
+        runCoreSave(false);
+      }
+    };
+    if (duplicate) {
+      showDialog('इस किसान की इसी तारीख और शिफ्ट की एंट्री पहले से मौजूद है। क्या आप दूसरी एंट्री भी सेव करना चाहते हैं?', proceed);
+      return;
+    }
+    proceed();
+  }
+
+  q('sdg225Accept').addEventListener('click', () => {
+    const action = pendingSave;
+    pendingSave = null;
+    closeDialog();
+    if (typeof action === 'function') action();
+  });
+  q('sdg225Cancel').addEventListener('click', () => {
+    pendingSave = null;
+    closeDialog();
+    if (focusBeforeDialog && focusBeforeDialog.isConnected) setTimeout(() => focusBeforeDialog.focus(), 30);
+  });
+  overlay.addEventListener('keydown', event => {
+    if (event.key === 'Escape') q('sdg225Cancel').click();
+  });
+
+  // Replace only the Fast Counter handler. Full Entry validation remains intact.
+  window.saveQuickMilk = attemptQuickSave;
+  console.info('SDG 2.2.5 non-blocking duplicate-entry focus fix installed.');
+})();
+</script>
 </body>
 </html>
