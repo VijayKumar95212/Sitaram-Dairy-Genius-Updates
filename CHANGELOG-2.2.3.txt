@@ -1,0 +1,8 @@
+Sitaram Dairy Genius 2.2.3 – Milk Entry Focus Fix
+
+- When a duplicate farmer/date/session confirmation is accepted, do not restore focus to the old field after the save transition.
+- When the full Milk Entry dialog opens for the next entry, focus Sample Number after the modal becomes visible.
+- When the confirmation is cancelled, restore the previous editable field.
+- Duplicate checking remains a warning only; accepting it allows a second distinct entry.
+
+The code passed JavaScript syntax validation. Test the Windows/Electron app using a backup before relying on it for production entries.

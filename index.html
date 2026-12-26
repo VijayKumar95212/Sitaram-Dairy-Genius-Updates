@@ -1508,13 +1508,17 @@ function restoreEntryFocus(target) {
   window.confirm = message => {
     const target = document.activeElement && document.activeElement.matches?.('input,select,textarea') ? document.activeElement : lastEditableFocus;
     const result = nativeConfirm(String(message ?? ''));
-    setTimeout(() => restoreEntryFocus(target), 30);
+    // Restore focus only when the user cancels. On OK, the action may save/close
+    // the form and should keep its own next-field focus instead of stealing it.
+    if (!result) setTimeout(() => restoreEntryFocus(target), 30);
     return result;
   };
   window.prompt = (message, value) => {
     const target = document.activeElement && document.activeElement.matches?.('input,select,textarea') ? document.activeElement : lastEditableFocus;
     const result = nativePrompt(String(message ?? ''), value ?? '');
-    setTimeout(() => restoreEntryFocus(target), 30);
+    // A cancelled prompt leaves the current form in place; accepted prompts
+    // may trigger their own UI transition and must not be refocused afterward.
+    if (result === null) setTimeout(() => restoreEntryFocus(target), 30);
     return result;
   };
 })();
@@ -1667,6 +1671,14 @@ function openMilkModal() {
   fillFarmerSelect('mFarmer');
   ['mSample', 'mWeight', 'mFat', 'mSnf', 'mRate', 'mAmount', 'mNotes'].forEach(k => document.getElementById(k).value = '');
   openModal('milkModal');
+  // Put the caret into the first editable text/number field on every new entry.
+  // A short delay lets the modal finish its display transition before focusing.
+  setTimeout(() => {
+    const firstEntry = document.getElementById('mSample');
+    if (firstEntry && document.getElementById('milkModal')?.classList.contains('show')) {
+      firstEntry.focus({ preventScroll: true });
+    }
+  }, 90);
 }
 
 function openProductModal() {
